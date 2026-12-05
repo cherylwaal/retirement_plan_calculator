@@ -1,0 +1,2605 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>退休规划工作台</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #202124;
+  --muted: #5e6168;
+  --paper: #fff;
+  --surface: #f5f5f7;
+  --border: #dedee3;
+  --blue: #075eb8;
+  --bad: #9a3a26;
+  --good: #206747;
+  --page-width: 1280px;
+  --page-gutter: clamp(20px, 4vw, 56px);
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--surface); }
+h1, h2, h3, p, figure { margin: 0; }
+h2 { font-size: clamp(1.22rem, 2.4vw, 1.52rem); line-height: 1.3; margin-bottom: 16px; }
+h3 { font-size: 1.05rem; line-height: 1.4; }
+a { color: var(--blue); text-underline-offset: .2em; }
+[hidden], [role=status]:empty { display: none !important; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.wrap { max-width: var(--page-width); margin-inline: auto; padding-inline: var(--page-gutter); }
+
+.site-header { background: var(--paper); }
+.site-nav { border-bottom: 1px solid var(--border); }
+.site-nav .wrap { display: flex; gap: clamp(12px, 3vw, 32px); align-items: center; min-height: 54px; }
+.site-nav a { color: var(--muted); font-size: .875rem; text-decoration: none; }
+.site-nav a:hover { color: var(--blue); text-decoration: underline; }
+.page { padding-block: clamp(24px, 4vw, 48px); }
+.parameter-page { max-width: 900px; }
+.panel-title { font-size: clamp(1.4rem, 2.8vw, 1.65rem); line-height: 1.25; font-weight: 650; }
+.panel-intro { max-width: 67ch; margin: 8px 0 18px; color: var(--muted); font-size: .95rem; }
+.panel { background: var(--paper); border-radius: 18px; padding: clamp(18px, 4vw, 36px); }
+#inputs details { border-bottom: 1px solid var(--border); }
+.cpf-life-preview { grid-column: 1 / -1; background: var(--surface); border-radius: 10px; padding: 12px 14px; }
+.cpf-life-preview strong { display: block; margin: 3px 0; font-size: 1.2rem; }
+.cpf-life-preview p { margin-bottom: 6px; }
+summary { cursor: pointer; font-weight: 600; }
+#inputs summary { padding: 15px 0; font-size: .97rem; }
+.fields { padding-bottom: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); align-items: end; gap: 15px 16px; }
+.form-footer { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-top: 20px; }
+button.primary { background: var(--blue); border-color: var(--blue); color: white; }
+button.primary:hover:enabled { background: #004e9b; border-color: #004e9b; }
+#formError { margin: 12px 0 0; color: var(--bad); }
+.site-nav a[aria-current=page] { color: var(--ink); font-weight: 650; }
+.language-toggle { display: flex; flex-shrink: 0; padding: 2px; gap: 2px; margin-inline-start: auto; border-radius: 999px; background: var(--surface); }
+.language-toggle button { min-height: 31px; padding: 4px 10px; border-color: transparent; background: transparent; }
+.language-toggle button[aria-pressed=true] { background: var(--paper); color: var(--blue); border-color: var(--border); }
+label { font-size: .8rem; display: grid; gap: 5px; color: var(--muted); }
+input, select, button { font: inherit; color: var(--ink); }
+input:not([type=range]), select { width: 100%; min-width: 0; min-height: 38px; border: 1px solid var(--border); background: var(--paper); border-radius: 8px; padding: 6px 8px; font-variant-numeric: tabular-nums; }
+[aria-invalid=true] { border-color: var(--bad) !important; }
+button { cursor: pointer; min-height: 38px; border: 1px solid var(--border); background: var(--paper); border-radius: 999px; padding: 6px 14px; font-size: .85rem; }
+button:hover:enabled { border-color: var(--muted); }
+button:disabled { opacity: .5; cursor: default; }
+.actions, .legend, .section-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.section-head { justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.section-head h2 { margin-bottom: 0; }
+.files button { padding-inline: 11px; }
+.muted { color: var(--muted); font-size: .86rem; }
+
+.dashboard { background: var(--paper); border-radius: 18px; }
+.dashboard section { padding: clamp(20px, 4vw, 35px); }
+.dashboard section + section, #results > section:first-child { border-top: 1px solid var(--border); }
+.notice { font-size: .92rem; color: var(--good); margin-bottom: 16px; }
+.notice.bad { color: var(--bad); }
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(12px, 2.4vw, 25px); }
+.metric { border-top: 1px solid var(--border); padding-block: 12px 14px; min-width: 0; }
+.metric span, .metric small { display: block; color: var(--muted); font-size: .8rem; }
+.metric strong { display: block; margin: 4px 0; font-size: clamp(1.05rem, 2vw, 1.7rem); font-weight: 650; line-height: 1.25; letter-spacing: -.028em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+#actionDate { margin-bottom: 12px; }
+canvas { display: block; width: 100%; height: 288px; }
+.legend { column-gap: 16px; font-size: .8rem; color: var(--muted); }
+.swatch { width: 12px; height: 3px; display: inline-block; background: var(--swatch); margin-right: 5px; vertical-align: middle; }
+#points { width: 100%; margin: 3px 0; accent-color: var(--blue); }
+.chart-control { margin-top: 14px; }
+.scroll { overflow: auto; }
+.calculation-notes h3 { font-size: 1rem; margin: 1rem 0 .5rem; }
+.calculation-notes table { width: 100%; }
+.calculation-notes th, .calculation-notes td { white-space: normal; text-align: left; vertical-align: top; }
+.calculation-notes tbody th { width: 23%; font-weight: 600; }
+.calculation-notes td:first-of-type { width: 21%; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.calculation-notes details { border-top: 1px solid var(--border); }
+.calculation-notes summary { padding: .65rem 0; cursor: pointer; }
+@media (max-width: 600px) {
+  .calculation-notes th, .calculation-notes td { padding: .55rem .3rem; overflow-wrap: anywhere; }
+}
+table { width: 100%; border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; text-align: right; }
+thead th { background: var(--surface); font-weight: 650; }
+tbody th { font-weight: 500; }
+td:first-child, th:first-child { text-align: left; }
+.tax-table table { margin-bottom: 13px; }
+section .note { margin-top: 12px; }
+
+.documentation { max-width: 900px; }
+.documentation h2 { font-size: 1.13rem; margin-top: 21px; margin-bottom: 10px; }
+.documentation h3 { margin-top: 24px; margin-bottom: 8px; }
+.documentation p:not(.panel-intro) { margin: 10px 0; max-width: 65ch; }
+.documentation .workflow { display: grid; gap: 20px; list-style: none; padding: 0; max-width: 65ch; }
+.documentation .workflow li { position: relative; border: 1px solid var(--border); border-radius: 10px; background: var(--paper); padding: 10px 14px; }
+.documentation .workflow li + li::before { content: ""; position: absolute; left: 26px; top: -20px; width: 1px; height: 19px; background: var(--muted); }
+.input-guide details { border-top: 1px solid var(--border); }
+.input-guide details:last-child { border-bottom: 1px solid var(--border); }
+.input-guide summary { padding-block: .8rem; }
+.input-guide dl { margin: 0; }
+.input-guide dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+  gap: .35rem 1rem;
+  padding: .75rem 0;
+  border-top: 1px solid var(--border);
+}
+.input-guide dt { font-weight: 600; }
+.input-guide dd { margin: 0; color: var(--muted); }
+@media (max-width: 600px) {
+  .input-guide dl > div { grid-template-columns: minmax(0, 1fr); }
+}
+.basis-table { min-width: 480px; }
+.basis-table td { text-align: left; white-space: normal; }
+.chart-unit { margin: 0 0 5px; }
+.audit-hint { margin-bottom: 9px; }
+.audit-cell { font: inherit; color: var(--blue); background: transparent; border: 0; border-radius: 4px; padding: 2px; min-height: 24px; }
+.audit-cell:hover, .audit-cell:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+#annualAudit { box-sizing: border-box; width: min(900px, calc(100vw - 24px)); max-height: 88vh; padding: clamp(15px, 4vw, 28px); border: 1px solid var(--border); border-radius: 14px; color: var(--ink); background: var(--paper); }
+#annualAudit::backdrop { background: rgb(32 33 36 / 38%); }
+#auditResult { font-size: 1.2rem; font-weight: 650; margin-bottom: 7px; }
+#auditSummary { white-space: pre-line; font-size: .9rem; margin-block: 10px 16px; font-variant-numeric: tabular-nums; }
+#auditMonths { margin-top: 8px; }
+@media (max-width: 540px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  canvas { height: 230px; }
+}
+@media print {
+  .site-nav, .parameter-page, button { display: none; }
+  body { background: white; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <nav class="site-nav" aria-label="页面导航" data-i18n-aria="页面导航">
+    <div class="wrap">
+      <a id="parametersNav" href="#parameters" data-page-link aria-current="page" data-i18n="规划参数">规划参数</a>
+      <a id="readmeNav" href="#readme" data-page-link>README</a>
+      <div class="language-toggle" role="group" aria-label="界面语言" data-i18n-aria="界面语言">
+        <button type="button" id="languageChinese" lang="zh-CN" aria-pressed="true">中文</button>
+        <button type="button" id="languageEnglish" lang="en" aria-pressed="false">English</button>
+      </div>
+    </div>
+  </nav>
+</header>
+<main>
+<section class="parameter-page page wrap" id="parameters" aria-labelledby="parameter-title">
+  <form id="parameterForm" class="panel" novalidate>
+    <h1 id="parameter-title" class="panel-title" tabindex="-1" data-i18n="退休规划">退休规划</h1>
+    <p id="planIntro" class="panel-intro" data-i18n="填写收入、资产和退休目标，查看每月可消费、需存款和投入 ETF 的金额。">填写收入、资产和退休目标，查看每月可消费、需存款和投入 ETF 的金额。</p>
+    <p class="note muted" data-i18n="表单已填入示例数据，可以替换为自己的数字。">表单已填入示例数据，可以替换为自己的数字。</p>
+    <div id="inputs"></div>
+    <div id="cpfLifePreview" class="cpf-life-preview" hidden>
+      <span data-i18n="CPF LIFE 月领估算（Standard Plan）">CPF LIFE 月领估算（Standard Plan）</span>
+      <strong id="cpfLifeAmount" role="status"></strong>
+      <p id="cpfLifeBreakdown" class="muted"></p>
+      <p id="cpfLifeNote" class="muted"></p>
+      <a class="muted" href="https://www.cpf.gov.sg/service/article/how-much-cpf-payouts-can-i-get-every-month" id="cpfLifeSource" data-i18n="CPF Board 月领参考表">CPF Board 月领参考表</a>
+    </div>
+    <p id="formError" role="alert"></p>
+    <div class="form-footer">
+      <div class="actions files">
+        <button type="button" id="export" data-i18n="导出方案">导出方案</button>
+        <button type="button" id="import" data-i18n="导入方案">导入方案</button>
+        <button type="button" id="reset" data-i18n="恢复初始值">恢复初始值</button>
+        <input type="file" id="file" accept=".json,application/json" hidden>
+      </div>
+      <button type="submit" class="primary" data-i18n="提交参数">提交参数</button>
+    </div>
+    <p id="saveState" class="note muted" role="status"></p>
+  </form>
+</section>
+<div id="overview" class="page wrap" hidden>
+  <div class="dashboard">
+    <section>
+      <div class="section-head">
+        <h2 id="overviewTitle" tabindex="-1" data-i18n="方案结果">方案结果</h2>
+        <a href="#parameters" data-page-link data-i18n="编辑参数">编辑参数</a>
+      </div>
+      <div id="status" class="notice" role="status"></div>
+      <div id="metrics" class="metrics"></div>
+    </section>
+    <div id="results">
+      <section>
+        <div class="section-head">
+          <h2 data-i18n="工作期月度分配">工作期月度分配</h2>
+          <label id="workMonthControl"><span data-i18n="查看工作月份">查看工作月份</span>
+            <select id="workMonth"></select>
+          </label>
+        </div>
+        <p id="actionDate" class="muted"></p>
+        <div id="execution" class="metrics"></div>
+      </section>
+      <section>
+        <div class="section-head">
+          <h2 data-i18n="资产走势">资产走势</h2>
+          <label>
+            <span data-i18n="显示口径">显示口径</span>
+            <select id="display"><option value="nominal" data-i18n="名义金额">名义金额</option><option value="real" data-i18n="起算时购买力">起算时购买力</option></select>
+          </label>
+        </div>
+        <p id="chartUnit" class="chart-unit muted"></p>
+        <canvas id="chart" role="img" aria-label="银行与 ETF、SRS 和两者合计的资产走势图" data-i18n-aria="银行与 ETF、SRS 和两者合计的资产走势图"></canvas>
+        <div class="legend"><span><i class="swatch" style="--swatch:#276d5a"></i><span data-i18n="银行 + ETF">银行 + ETF</span></span><span><i class="swatch" style="--swatch:#8b5b27"></i>SRS</span><span><i class="swatch" style="--swatch:#186bbd"></i><span data-i18n="合计">合计</span></span></div>
+        <label class="chart-control" for="points"><span data-i18n="查看月份">查看月份</span><input type="range" id="points" min="0" step="1"></label>
+        <p id="pointDetail" class="muted"></p>
+      </section>
+      <section>
+        <h2 data-i18n="压力测试">压力测试</h2>
+        <div class="scroll" tabindex="0" aria-label="压力测试结果" data-i18n-aria="压力测试结果"><div id="stress"></div></div>
+        <p class="note muted" data-i18n="每行单独改变所列假设，沿用当前结果的投入金额。期末资产按起算时购买力显示。">每行单独改变所列假设，沿用当前结果的投入金额。期末资产按起算时购买力显示。</p>
+      </section>
+      <section>
+        <h2 data-i18n="新加坡工作收入税计算明细">新加坡工作收入税计算明细</h2>
+        <div id="taxSummary" class="tax-table scroll"></div>
+        <p class="note muted"><a href="https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-residency-and-tax-rates/individual-income-tax-rates" data-i18n="IRAS 官方所得税率">IRAS 官方所得税率</a></p>
+      </section>
+      <section aria-labelledby="parameterNotesTitle">
+        <h2 id="parameterNotesTitle" data-i18n="参数与计算说明">参数与计算说明</h2>
+        <p class="note muted" data-i18n="以下记录本次方案实际采用的输入和主要推算。展开各输入分类可逐项查看；逐年表格仍可点开核对逐月金额。">以下记录本次方案实际采用的输入和主要推算。展开各输入分类可逐项查看；逐年表格仍可点开核对逐月金额。</p>
+        <div id="parameterNotes" class="calculation-notes"></div>
+      </section>
+      <section>
+        <div class="section-head">
+          <h2 data-i18n="逐年现金流与资产">逐年现金流与资产</h2>
+          <button id="csv" data-i18n="导出 CSV">导出 CSV</button>
+        </div>
+        <p class="muted audit-hint" data-i18n="悬浮金额查看简式，点击查看逐月计算。">悬浮金额查看简式，点击查看逐月计算。</p>
+        <div class="scroll" tabindex="0" aria-label="逐年现金流" data-i18n-aria="逐年现金流"><div id="annual"></div></div>
+        <p class="note muted" data-i18n="金额为名义新加坡元（SGD）。退休发生在年中时分两行。收入为扣员工 CPF 后、扣本模型列示税款前的现金流，SRS 提款另列。消费列在工作期显示留给消费的金额，退休期显示计划生活费。一次性支出和缺口另列。CPF 转入银行单独列示，已用于购买 CPF LIFE 的 RA 资金从 CPF 余额中移出。">金额为名义新加坡元（SGD）。退休发生在年中时分两行。收入为扣员工 CPF 后、扣本模型列示税款前的现金流，SRS 提款另列。消费列在工作期显示留给消费的金额，退休期显示计划生活费。一次性支出和缺口另列。CPF 转入银行单独列示，已用于购买 CPF LIFE 的 RA 资金从 CPF 余额中移出。</p>
+      </section>
+    </div>
+  </div>
+</div>
+<section id="readme" class="page wrap documentation" aria-labelledby="readmeTitle" hidden>
+  <div class="panel">
+    <h1 id="readmeTitle" class="panel-title" tabindex="-1" data-i18n="退休规划">退休规划</h1>
+    <p id="readmeIntro" class="panel-intro" data-i18n="填写你的收入、现有资产、退休年龄和预计退休生活费。提交后，工具会估算工作期间每月可以花多少、需要存多少和投多少 ETF，并检查退休资产能否覆盖规划期内的支出。金额统一使用新加坡元（SGD）。">填写你的收入、现有资产、退休年龄和预计退休生活费。提交后，工具会估算工作期间每月可以花多少、需要存多少和投多少 ETF，并检查退休资产能否覆盖规划期内的支出。金额统一使用新加坡元（SGD）。</p>
+    <h2 data-i18n="使用说明">使用说明</h2>
+    <ol class="workflow">
+      <li data-i18n="填写收入、资产、退休年龄和预计生活费。">填写收入、资产、退休年龄和预计生活费。</li>
+      <li data-i18n="提交后，工具按月模拟收入、税款和资产变化，计算达到退休目标所需的最低月投入。">提交后，工具按月模拟收入、税款和资产变化，计算达到退休目标所需的最低月投入。</li>
+      <li data-i18n="查看每月可消费额、银行存款、ETF 投入、退休后的资产走势和压力测试。">查看每月可消费额、银行存款、ETF 投入、退休后的资产走势和压力测试。</li>
+    </ol>
+    <section aria-labelledby="inputGuideTitle">
+      <h2 id="inputGuideTitle" data-i18n="输入参数说明">输入参数说明</h2>
+      <p data-i18n="按表单顺序展开各组，查看该填什么。所有金额使用 SGD，百分比直接填数字，例如 2.5 代表 2.5%。">按表单顺序展开各组，查看该填什么。所有金额使用 SGD，百分比直接填数字，例如 2.5 代表 2.5%。</p>
+      <div id="inputGuide" class="input-guide"></div>
+    </section>
+    <h3 data-i18n="CPF 余额与 55 岁提款">CPF 余额与 55 岁提款</h3>
+    <p data-i18n="工具按年龄分配 CPF 供款，现有 CPF 总余额也按年龄比例估算分账。55 岁先用 SA、再用 OA 拨足 FRS，剩余可提取金额一次转入银行。55 岁之后产生的 OA 余额留在 CPF。">工具按年龄分配 CPF 供款，现有 CPF 总余额也按年龄比例估算分账。55 岁先用 SA、再用 OA 拨足 FRS，剩余可提取金额一次转入银行。55 岁之后产生的 OA 余额留在 CPF。</p>
+    <p data-i18n="已公布的 FRS 使用 CPF Board 金额，2027 年后的 FRS 按你设置的增幅预测。模型沿用输入的供款金额，未另算购房扣款、MediSave 上限、额外利息和额外提款。">已公布的 FRS 使用 CPF Board 金额，2027 年后的 FRS 按你设置的增幅预测。模型沿用输入的供款金额，未另算购房扣款、MediSave 上限、额外利息和额外提款。</p>
+    <h3 data-i18n="CPF LIFE 月领估算依据">CPF LIFE 月领估算依据</h3>
+    <p><span data-i18n="男性按 CPF Board 的 2026 年 Standard Plan 示例估算。">男性按 CPF Board 的 2026 年 Standard Plan 示例估算。</span> <span data-i18n="女性估算以 CPF Board 的 2025 年 Standard Plan 月领区间为参考，用区间下限与上限之比调整男性示例，延迟领取沿用相同的调整比例。">女性估算以 CPF Board 的 2025 年 Standard Plan 月领区间为参考，用区间下限与上限之比调整男性示例，延迟领取沿用相同的调整比例。</span> <a href="https://www.cpf.gov.sg/content/dam/web/member/retirement-income/documents/CPF_LIFE_Payout_Examples.pdf" data-i18n="CPF Board 月领区间（PDF）">CPF Board 月领区间（PDF）</a> · <a href="https://www.cpf.gov.sg/member/tools-and-services/calculators/monthly-payout-estimator" data-i18n="CPF Board 月领估算器">CPF Board 月领估算器</a></p>
+    <h3 data-i18n="金额口径">金额口径</h3>
+    <p data-i18n="金额输入、计算结果、税额、图表和导出文件统一使用新加坡元（SGD）。">金额输入、计算结果、税额、图表和导出文件统一使用新加坡元（SGD）。</p>
+    <h3 data-i18n="税务计算依据">税务计算依据</h3>
+    <div class="scroll" tabindex="0">
+      <table class="basis-table">
+        <thead><tr><th scope="col" data-i18n="项目">项目</th><th scope="col" data-i18n="计算口径">计算口径</th><th scope="col" data-i18n="官方网页">官方网页</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" data-i18n="工作收入税">工作收入税</th><td data-i18n="按收入年份对应的课税年度估算。居民模式先扣适用减免，再按累进税率分段计税。">按收入年份对应的课税年度估算。居民模式先扣适用减免，再按累进税率分段计税。</td><td><a href="https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-residency-and-tax-rates/individual-income-tax-rates" data-i18n="IRAS 官方所得税率">IRAS 官方所得税率</a></td></tr>
+          <tr><th scope="row" data-i18n="SRS 供款及提款">SRS 供款及提款</th><td data-i18n="模型按设定估算合资格供款减免和提款税。退休阶段可选择居民累进税或自填有效税率。">模型按设定估算合资格供款减免和提款税。退休阶段可选择居民累进税或自填有效税率。</td><td><a href="https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/special-tax-schemes/srs-contributions" data-i18n="SRS 供款">SRS 供款</a><br><a href="https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/special-tax-schemes/tax-on-srs-withdrawals" data-i18n="SRS 提款">SRS 提款</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" data-i18n="本工具使用内置税表。可通过上表链接核查官方规则。">本工具使用内置税表。可通过上表链接核查官方规则。</p>
+  </div>
+</section>
+</main>
+<dialog id="annualAudit" aria-labelledby="auditTitle">
+  <div class="section-head">
+    <h2 id="auditTitle"></h2>
+    <form method="dialog"><button type="submit" data-i18n="关闭">关闭</button></form>
+  </div>
+  <p id="auditResult"></p>
+  <p id="auditFormula" class="muted"></p>
+  <p id="auditSummary"></p>
+  <h3 data-i18n="逐月计算明细">逐月计算明细</h3>
+  <div id="auditMonths" class="scroll" tabindex="0"></div>
+</dialog>
+<script>
+"use strict";
+const groups = [
+  [
+    "时间与目标",
+    [
+      [
+        "start",
+        "起算月份",
+        "2027-01",
+        "month"
+      ],
+      [
+        "age",
+        "起算时年龄（岁）",
+        35,
+        18,
+        119,
+        0.1
+      ],
+      [
+        "ret",
+        "退休年龄（岁）",
+        62,
+        18,
+        119,
+        1
+      ],
+      [
+        "end",
+        "规划至年龄（岁）",
+        95,
+        18,
+        125,
+        1
+      ],
+      [
+        "spend",
+        "退休每月生活费",
+        3200,
+        0,
+        1000000000,
+        100
+      ],
+      [
+        "basis",
+        "生活费金额口径",
+        "today",
+        [
+          [
+            "today",
+            "今天购买力"
+          ],
+          [
+            "ret",
+            "退休首月金额"
+          ]
+        ]
+      ],
+      [
+        "infl",
+        "退休预算年通胀 %",
+        2.5,
+        -5,
+        20,
+        0.1
+      ],
+      [
+        "legacy",
+        "期末可动用资产目标（起算时购买力）",
+        0,
+        0,
+        100000000,
+        1000
+      ]
+    ]
+  ],
+  [
+    "资产与收益",
+    [
+      [
+        "bank0",
+        "现有银行存款",
+        80000,
+        0,
+        1000000000.0,
+        1000
+      ],
+      [
+        "etf0",
+        "现有普通 ETF",
+        25000,
+        0,
+        1000000000.0,
+        1000
+      ],
+      [
+        "srs0",
+        "现有 SRS 余额",
+        10000,
+        0,
+        1000000000.0,
+        1000
+      ],
+      [
+        "cpf0",
+        "现有 CPF 总余额",
+        50000,
+        0,
+        1000000000.0,
+        1000
+      ],
+      [
+        "bankRate",
+        "存款年化 %",
+        4,
+        -50,
+        30,
+        0.1
+      ],
+      [
+        "etfRate",
+        "ETF 年化 %",
+        6,
+        -50,
+        30,
+        0.1
+      ],
+      [
+        "srsRate",
+        "SRS 年化 %",
+        6,
+        -50,
+        30,
+        0.1
+      ]
+    ]
+  ],
+  [
+    "工作收入与投入",
+    [
+      [
+        "salary",
+        "月薪（扣员工 CPF 后、所得税前）",
+        5600,
+        0,
+        1000000,
+        100
+      ],
+      [
+        "bonus",
+        "年奖金（扣 CPF 前，按月摊分）",
+        12000,
+        0,
+        10000000,
+        100
+      ],
+      [
+        "raise",
+        "年工资及奖金涨幅 %",
+        0,
+        -20,
+        30,
+        0.1
+      ],
+      [
+        "workInfl",
+        "工作期一次性支出年通胀 %",
+        2.5,
+        -5,
+        20,
+        0.1
+      ],
+      [
+        "saveGrowth",
+        "存款及普通 ETF 投入年增长 %",
+        0,
+        -20,
+        30,
+        0.1
+      ],
+      [
+        "bonusPct",
+        "奖金净额投资比例 %",
+        50,
+        0,
+        100,
+        1
+      ],
+      [
+        "mix",
+        "月度新增投入分配给 ETF 的比例 %",
+        50,
+        0,
+        100,
+        1
+      ],
+      [
+        "srs",
+        "每年 SRS 供款",
+        6000,
+        0,
+        35700,
+        100
+      ],
+      [
+        "identity",
+        "SRS 年度额度身份",
+        "local",
+        [
+          [
+            "local",
+            "公民 / PR"
+          ],
+          [
+            "foreign",
+            "外国人"
+          ]
+        ]
+      ],
+      [
+        "extra",
+        "计划中的一次性支出（起算时购买力）",
+        0,
+        0,
+        1000000000.0,
+        1000
+      ],
+      [
+        "extraAge",
+        "一次性支出发生年龄",
+        35,
+        18,
+        125,
+        1
+      ]
+    ]
+  ],
+  [
+    "新加坡所得税与 CPF",
+    [
+      [
+        "workTaxMode",
+        "工作收入税务",
+        "resident",
+        [
+          [
+            "resident",
+            "新加坡税务居民"
+          ],
+          [
+            "nonresident",
+            "非居民雇员（一般规则）"
+          ]
+        ]
+      ],
+      [
+        "emp",
+        "每月员工 CPF",
+        1400,
+        0,
+        100000,
+        10
+      ],
+      [
+        "employer",
+        "每月雇主 CPF",
+        1190,
+        0,
+        100000,
+        10
+      ],
+      [
+        "bonusEmp",
+        "年度奖金员工 CPF",
+        2400,
+        0,
+        1000000,
+        10
+      ],
+      [
+        "bonusEr",
+        "年度奖金雇主 CPF",
+        2040,
+        0,
+        1000000,
+        10
+      ],
+      [
+        "cpfGrowth",
+        "CPF 供款年增长 %",
+        0,
+        -20,
+        30,
+        0.1
+      ],
+      [
+        "relief",
+        "其他合资格年度税务减免",
+        0,
+        0,
+        80000,
+        100
+      ],
+      [
+        "rebate",
+        "起算年度税款抵扣（如适用）",
+        0,
+        0,
+        100000,
+        100
+      ],
+      [
+        "priorGross",
+        "起算年度已发生的税前工资及奖金",
+        0,
+        0,
+        100000000,
+        100
+      ],
+      [
+        "priorCpf",
+        "起算年度已发生的合资格员工 CPF",
+        0,
+        0,
+        10000000,
+        100
+      ],
+      [
+        "priorSrs",
+        "起算年度已缴 SRS",
+        0,
+        0,
+        35700,
+        100
+      ],
+      [
+        "priorTax",
+        "起算年度已预留税款",
+        0,
+        0,
+        100000000,
+        100
+      ]
+    ]
+  ],
+  [
+    "退休收入与 SRS 提款",
+    [
+      [
+        "srsAge",
+        "SRS 首次供款时适用的免罚年龄",
+        64,
+        60,
+        100,
+        1
+      ],
+      [
+        "srsTaxMode",
+        "退休 SRS 税务",
+        "effective",
+        [
+          [
+            "effective",
+            "自填全额有效税率"
+          ],
+          [
+            "resident",
+            "新加坡居民累进税"
+          ]
+        ]
+      ],
+      [
+        "srsTax",
+        "SRS 提款的有效税率 %",
+        12,
+        0,
+        100,
+        0.1
+      ],
+      [
+        "otherTax",
+        "其他新加坡应税退休收入（全年金额）",
+        0,
+        0,
+        100000000.0,
+        100
+      ],
+      [
+        "cpfLifeSex",
+        "CPF LIFE 月领估算性别",
+        "male",
+        [
+          ["male", "男性"],
+          ["female", "女性"]
+        ]
+      ],
+      [
+        "pensionAge",
+        "CPF LIFE 开始年龄",
+        65,
+        65,
+        70,
+        1
+      ],
+      [
+        "frsGrowth",
+        "未来全额退休存款（FRS）年增长 %",
+        3.5,
+        0,
+        10,
+        0.1
+      ],
+      [
+        "raBalanceAge",
+        "手动 RA 余额对应年龄",
+        "65",
+        [
+          ["55", "55 岁"],
+          ["65", "65 岁"]
+        ]
+      ],
+      [
+        "raBalance",
+        "手动输入 RA 余额（填 0 时自动推算）",
+        0,
+        0,
+        1000000000,
+        1000
+      ],
+      [
+        "other",
+        "其他退休月净收入（退休时金额）",
+        0,
+        0,
+        1000000.0,
+        50
+      ],
+      [
+        "otherGrowth",
+        "退休收入年增长 %（不含 CPF LIFE）",
+        0,
+        -20,
+        30,
+        0.1
+      ]
+    ]
+  ]
+];
+
+// A null upper limit represents the top bracket.
+const sharedBands = [[20000, 0], [30000, .02], [40000, .035], [80000, .07], [120000, .115], [160000, .15], [200000, .18], [240000, .19], [280000, .195], [320000, .20]];
+const taxSchedules = [
+  {from: 2017, through: 2023, bands: [...sharedBands, [null, .22]]},
+  {from: 2024, through: null, bands: [...sharedBands, [500000, .22], [1000000, .23], [null, .24]]}
+];
+const scheduleForYA = ya => taxSchedules.reduce((chosen, schedule) =>
+  schedule.from <= ya ? schedule : chosen, taxSchedules[0]);
+const tax = (income, schedule = scheduleForYA(Infinity)) => schedule.bands.reduce((total, [limit, rate], i) =>
+  total + Math.max(0, Math.min(income, limit ?? Infinity) - (schedule.bands[i - 1]?.[0] ?? 0)) * rate, 0);
+const fraction = percent => percent / 100;
+const growth = (percent, months) => Math.exp(Math.log1p(fraction(percent)) * months / 12);
+const ageMonths = (target, current) => Math.max(0, Math.ceil((target - current) * 12 - 1e-8));
+const srsLimit = p => p.identity === 'local' ? 15300 : 35700;
+const tolerance = .005;
+
+function timeline(p) {
+  const [year, month] = p.start.split('-').map(Number);
+  return {
+    start: year * 12 + month - 1,
+    work: ageMonths(p.ret, p.age),
+    life: ageMonths(p.end, p.age)
+  };
+}
+
+// CPF Board's Standard Plan examples for a male member (2026 reference).
+// Columns: RA at 55, RA at 65, first monthly payout at 65, first monthly payout at 70.
+const cpfLifeExamples = [
+  [0, 0, 0, 0],
+  [50000, 82400, 490, 670],
+  [110200, 170100, 950, 1280],
+  [150000, 227900, 1250, 1670],
+  [220400, 330100, 1780, 2380],
+  [300000, 445600, 2380, 3170],
+  [440800, 650100, 3440, 4580]
+];
+// CPF Board’s 2025 Standard Plan ranges at age 65. The lower/upper
+// ratios are planning proxies for the female/male payout relationship.
+// Columns: RA at 55, RA at 65, lower payout, upper payout.
+const cpfLifePayoutRanges = [
+  [60000, 97300, 540, 570],
+  [106500, 164800, 860, 930],
+  [150000, 227900, 1170, 1250],
+  [213000, 319400, 1610, 1730],
+  [426000, 628600, 3100, 3330]
+];
+function cpfLifeFemaleAdjustment(balance, column) {
+  const index = cpfLifePayoutRanges.findIndex(row => row[column] >= balance);
+  const upper = Math.max(1, index < 0 ? cpfLifePayoutRanges.length - 1 : index);
+  const low = cpfLifePayoutRanges[upper - 1];
+  const high = cpfLifePayoutRanges[upper];
+  const share = Math.max(0, Math.min(1, (balance - low[column]) / (high[column] - low[column])));
+  const lowRatio = low[2] / low[3];
+  const highRatio = high[2] / high[3];
+  return {low, high, ratio: lowRatio + (highRatio - lowRatio) * share};
+}
+
+const cpfLifeBalanceColumn = p => p.raBalanceAge === '55' ? 0 : 1;
+const cpfLifeUsesImportedPayout = p => !p.raBalance && p.pension > 0;
+function cpfLifeEstimate(p) {
+  if (cpfLifeUsesImportedPayout(p)) return {monthly: p.pension, kind: 'legacy'};
+  if (!p.raBalance) return {monthly: 0, kind: 'zero'};
+  const column = cpfLifeBalanceColumn(p);
+  const index = cpfLifeExamples.findIndex(row => row[column] >= p.raBalance);
+  const upper = index < 0 ? cpfLifeExamples.length - 1 : index;
+  const low = cpfLifeExamples[upper - 1];
+  const high = cpfLifeExamples[upper];
+  const balanceShare = (p.raBalance - low[column]) / (high[column] - low[column]);
+  const maleAt65 = low[2] + (high[2] - low[2]) * balanceShare;
+  const maleAt70 = low[3] + (high[3] - low[3]) * balanceShare;
+  const female = p.cpfLifeSex === 'female' ? cpfLifeFemaleAdjustment(p.raBalance, column) : null;
+  const at65 = maleAt65 * (female?.ratio ?? 1);
+  const at70 = maleAt70 * (female?.ratio ?? 1);
+  const ageShare = (p.pensionAge - 65) / 5;
+  const monthly = Math.round(at65 + (at70 - at65) * (p.pensionAge - 65) / 5);
+  return {monthly, kind: 'table', balance: p.raBalance, column, low, high, balanceShare,
+    at65, at70, ageShare, maleAt65, maleAt70, female};
+}
+
+const estimateCpfLife = p => cpfLifeEstimate(p).monthly;
+
+// CPF Board's 2027 private-sector allocation ratios: age ceiling, OA share, SA/RA share.
+const cpfAllocations = [
+  [35, .6217, .1621], [45, .5677, .1891], [50, .5136, .2162], [55, .4055, .3108],
+  [60, .3382, .3661], [65, .1347, .4615], [70, .0607, .303], [Infinity, .08, .08]
+];
+const cpfFrsHistory = [161000, 161000, 166000, 171000, 176000, 181000, 186000, 192000,
+  198800, 205800, 213000, 220400, 228200];
+const cpfInterestRates = {oa: 2.5, saRaMedisave: 4};
+const cpfAllocation = age => cpfAllocations.find(([upper]) => age <= upper);
+function fullRetirementSum(year, growthPercent) {
+  if (year <= 2027) return cpfFrsHistory[Math.max(0, year - 2015)];
+  return 228200 * growth(growthPercent, (year - 2027) * 12);
+}
+
+function projectCpf(p, start, months) {
+  const month55 = p.age < 55 ? ageMonths(55, p.age) : -1;
+  const month65 = ageMonths(65, p.age);
+  const pensionStart = ageMonths(p.pensionAge, p.age);
+  const frsYear = Math.floor((start + Math.ceil((55 - p.age) * 12 - 1e-8)) / 12);
+  const frs = fullRetirementSum(frsYear, p.frsGrowth);
+  const oaGrowth = growth(cpfInterestRates.oa, 1);
+  const otherGrowth = growth(cpfInterestRates.saRaMedisave, 1);
+  const [, oaShare, retirementShare] = cpfAllocation(p.age);
+  let oa = p.cpf0 * oaShare;
+  let sa = p.age < 55 ? p.cpf0 * retirementShare : 0;
+  let ra = p.age >= 55 ? p.cpf0 * retirementShare : 0;
+  let ma = p.cpf0 - oa - sa - ra;
+  const openingCpf = {oa, sa, ra, ma};
+  let at55 = null;
+  let payout;
+  let interestTo65 = 0;
+  let contributionsTo65 = 0;
+  let withdrawal = 0;
+  let raAt65 = 0;
+  let pensionMonthly = 0;
+  const balance = () => oa + sa + ra + ma;
+
+  for (let m = 0; m <= month65 || m < months.length; m++) {
+    const flow = months[m];
+    if (m === month55) {
+      ra = Math.min(frs, oa + sa);
+      withdrawal = oa + sa - ra;
+      at55 = {month: m, oa, sa, ra};
+      oa = sa = 0;
+    }
+    if (m === month65) {
+      raAt65 = ra;
+      payout = cpfLifeEstimate(p.raBalance > 0 || p.pension > 0 ? p :
+        {...p, raBalanceAge: '65', raBalance: raAt65});
+      pensionMonthly = payout.monthly;
+    }
+    const premium = m === pensionStart && p.age <= p.pensionAge && pensionMonthly > 0 ? ra : 0;
+    ra -= premium;
+    if (flow) {
+      flow.cpfTransfer = m === month55 ? withdrawal : 0;
+      flow.cpfPremium = premium;
+      flow.cpfOpening = balance();
+      flow.pension = m >= pensionStart ? pensionMonthly : 0;
+    }
+    oa *= oaGrowth;
+    sa *= otherGrowth;
+    const raBeforeInterest = ra;
+    ra *= otherGrowth;
+    if (m < month65) interestTo65 += ra - raBeforeInterest;
+    ma *= otherGrowth;
+    if (flow && flow.cpf > 0) {
+      const age = p.age + m / 12;
+      const [, oaAllocation, retirementAllocation] = cpfAllocation(age);
+      const oaIn = flow.cpf * oaAllocation;
+      const retirementIn = flow.cpf * retirementAllocation;
+      ma += flow.cpf - oaIn - retirementIn;
+      oa += oaIn;
+      if (age < 55 && m !== month55) sa += retirementIn;
+      else {
+        const raIn = m < pensionStart ? Math.min(retirementIn, Math.max(0, frs - ra)) : 0;
+        ra += raIn;
+        if (m < month65) contributionsTo65 += raIn;
+        oa += retirementIn - raIn;
+      }
+    }
+    if (flow) flow.cpfBalance = balance();
+  }
+  return {frs, frsYear, raAt65, pensionMonthly, withdrawal, month55, openingCpf, at55, payout, interestTo65, contributionsTo65};
+}
+
+function prepare(p, scenario = {}) {
+  const {start, work, life} = timeline(p);
+  const months = [];
+  const years = new Map();
+  const firstDraw = Math.max(work, ageMonths(p.srsAge, p.age));
+  const firstYear = Math.floor(start / 12);
+  const srsRate = growth(p.srsRate, 1);
+  const srsMonthlyLog = Math.log1p(fraction(p.srsRate)) / 12;
+  let srs = p.srs0;
+  let payment = 0;
+  let srsWithdrawal = null;
+  for (let m = 0; m < life; m++) {
+    const calendar = start + m;
+    const year = Math.floor(calendar / 12);
+    const initial = year === firstYear && start % 12 !== 0;
+    if (!years.has(year)) {
+      years.set(year, {
+        year, gross: initial ? p.priorGross : 0, cpf: initial ? p.priorCpf : 0,
+        srsIn: initial ? p.priorSrs : 0, reserve: initial ? p.priorTax : 0,
+        draws: 0, workMonths: 0, retirementMonths: 0
+      });
+    }
+    const y = years.get(year);
+    const working = m < work;
+    const anniversary = Math.floor(m / 12) * 12;
+    const inflation = growth(p.infl, m);
+    const flow = {m, calendar, year, working, salary: 0, bonus: 0, bonusETF: 0,
+      cpf: 0, srsIn: 0, draw: 0, other: 0, need: 0, extra: 0};
+    if (m === firstDraw) {
+      payment = Math.abs(srsMonthlyLog) < 1e-12 ? srs / 120 :
+        srs * Math.expm1(srsMonthlyLog) / -Math.expm1(-120 * srsMonthlyLog);
+      srsWithdrawal = {opening: srs, payment};
+    }
+    srs *= srsRate;
+    if (working) {
+      const wageGrowth = growth(p.raise, anniversary);
+      const cpfGrowth = growth(p.cpfGrowth, anniversary);
+      const grossBonus = p.bonus * wageGrowth / 12;
+      const employee = p.emp * cpfGrowth;
+      const employeeBonus = Math.min(grossBonus, p.bonusEmp * cpfGrowth / 12);
+      flow.salary = p.salary * wageGrowth;
+      flow.bonus = grossBonus - employeeBonus;
+      flow.bonusETF = flow.bonus * fraction(p.bonusPct);
+      flow.wageCpf = employee + p.employer * cpfGrowth;
+      flow.bonusCpf = employeeBonus + p.bonusEr * cpfGrowth / 12;
+      flow.cpf = flow.wageCpf + flow.bonusCpf;
+      flow.srsRoom = Math.max(0, srsLimit(p) - y.srsIn);
+      flow.srsIn = Math.min(p.srs / 12, flow.srsRoom);
+      y.gross += flow.salary + employee + grossBonus;
+      y.cpf += employee + employeeBonus;
+      y.srsIn += flow.srsIn;
+      y.workMonths++;
+      srs += flow.srsIn;
+    } else {
+      if (m >= firstDraw && m < firstDraw + 120) {
+        flow.draw = m === firstDraw + 119 ? srs : Math.min(srs, payment);
+        srs -= flow.draw;
+        y.draws += flow.draw;
+      }
+      const spendGrowth = p.basis === 'today' ? inflation : growth(p.infl, m - work);
+      flow.need = p.spend * spendGrowth;
+      flow.other = p.other * growth(p.otherGrowth, m - work);
+      y.retirementMonths++;
+    }
+    if (p.extraAge >= p.age && m === ageMonths(p.extraAge, p.age)) {
+      flow.extra = p.extra * (working ? growth(p.workInfl, m) : inflation);
+    }
+    flow.srsBalance = srs;
+    months.push(flow);
+  }
+  for (const y of years.values()) {
+    const ageAtYearEnd = p.age + ((y.year + 1) * 12 - start) / 12;
+    y.earned = Math.min(y.gross, ageAtYearEnd > 60 + 1e-8 ? 8000 : ageAtYearEnd > 55 + 1e-8 ? 6000 : 1000);
+    y.otherRelief = y.gross > 0 ? p.relief : 0;
+    const sameYearOffset = Math.min(y.srsIn, y.draws);
+    const netDraws = y.draws - sameYearOffset;
+    y.srsRelief = y.srsIn - sameYearOffset;
+    const beforeSrs = y.cpf + y.earned + y.otherRelief;
+    const reliefBeforeCap = beforeSrs + y.srsRelief;
+    y.relief = p.workTaxMode === 'resident' ? Math.min(80000, reliefBeforeCap) : 0;
+    y.reliefAboveCap = p.workTaxMode === 'resident' ? reliefBeforeCap - y.relief : 0;
+    y.charge = Math.max(0, y.gross - y.relief);
+    const otherTaxable = p.otherTax * y.retirementMonths / 12;
+    const schedule = scheduleForYA(y.year + 1);
+    const residentTax = income => tax(income, schedule);
+    const residentWorkTax = income => Math.max(0,
+      residentTax(income + otherTaxable) - residentTax(otherTaxable) - (y.year === firstYear ? p.rebate : 0));
+    if (p.workTaxMode === 'resident') {
+      y.workTax = residentWorkTax(y.charge);
+      y.benefit = residentWorkTax(Math.max(0, y.gross - Math.min(80000, beforeSrs))) - y.workTax;
+    } else {
+      y.workTax = Math.max(y.gross * .15, residentTax(y.gross));
+      y.benefit = 0;
+    }
+    const srsBase = otherTaxable + (p.workTaxMode === 'resident' ? y.charge : 0);
+    y.drawTax = p.srsTaxMode === 'resident'
+      ? residentTax(srsBase + netDraws * .5) - residentTax(srsBase)
+      : netDraws * fraction(p.srsTax);
+    y.monthlyTax = y.workMonths ? Math.max(0, y.workTax - y.reserve) / y.workMonths : 0;
+  }
+  const cpfProjection = projectCpf(p, start, months);
+  return {start, work, life, months, years, firstDraw, srsWithdrawal, cpfProjection, pensionMonthly: cpfProjection.pensionMonthly, scenario};
+}
+
+function cashAfterCommitments(flow, year) {
+  return flow.salary + flow.bonus + flow.pension - flow.bonusETF - flow.srsIn - year.monthlyTax;
+}
+
+function simulate(p, plan, contributions, includeRows = true) {
+  const {months, years, work, life, scenario} = plan;
+  const bankGrowth = growth(p.bankRate, 1);
+  const etfGrowth = growth(p.etfRate, 1);
+  const target = p.legacy * growth(p.infl, life);
+  let bank = p.bank0;
+  let etf = p.etf0;
+  let srs = p.srs0;
+  let cpf = p.cpf0;
+  let workGap = 0;
+  let liquidGap = 0;
+  let firstGap = null;
+  let retired;
+  const rows = [];
+  const points = [];
+  const workMonths = [];
+  const snapshot = m => ({m, age: p.age + m / 12, bank, etf, srs, cpf, liquid: bank + etf, total: bank + etf + srs});
+  if (includeRows) points.push(snapshot(0));
+  let period;
+  function take(amount) {
+    if (amount <= 0) {
+      bank -= amount;
+      return 0;
+    }
+    const liquid = bank + etf;
+    const remainingRatio = liquid ? Math.max(0, 1 - amount / liquid) : 0;
+    bank *= remainingRatio;
+    etf *= remainingRatio;
+    return Math.max(0, amount - liquid);
+  }
+  for (const flow of months) {
+    const {m, year, working} = flow;
+    const opening = includeRows ? snapshot(m) : null;
+    const y = years.get(year);
+    bank += flow.cpfTransfer;
+    cpf = flow.cpfOpening;
+    if (m === work) {
+      etf *= scenario.etfFactor ?? 1;
+      retired = snapshot(m);
+      if (includeRows) points.push(retired);
+    }
+    if (includeRows && !period) period = {
+      year, phase: working ? '工作' : '退休', from: flow.calendar, months: 0, income: 0, ledger: [],
+      tax: 0, spend: 0, extra: 0, save: 0, srsIn: 0, srsDraw: 0, cpfIn: 0, cpfTransfer: 0, workGap: 0, liquidGap: 0
+    };
+    const bankBeforeInterest = bank;
+    const etfBeforeReturn = etf;
+    bank *= bankGrowth;
+    etf *= etfGrowth;
+    const bankInterest = bank - bankBeforeInterest;
+    const etfReturn = etf - etfBeforeReturn;
+    srs = flow.srsBalance;
+    cpf = flow.cpfBalance;
+    let income, taxPaid, spend, saved = 0, monthlyWorkGap = 0, regularGap = 0, bankIn = 0, etfIn = 0;
+    let effectiveAvailable = 0, plannedSaving = 0;
+    let bankRegular = 0, etfRegular = 0;
+    if (working) {
+      const step = growth(p.saveGrowth, Math.floor(m / 12) * 12);
+      const available = cashAfterCommitments(flow, y);
+      const planned = (contributions[0] + contributions[1]) * step;
+      effectiveAvailable = available;
+      plannedSaving = planned;
+      const actual = Math.min(planned, Math.max(0, available));
+      bankIn = planned ? actual * contributions[0] / (contributions[0] + contributions[1]) : 0;
+      etfIn = actual - bankIn;
+      bank += bankIn;
+      etf += etfIn + flow.bonusETF;
+      saved = actual + flow.bonusETF;
+      monthlyWorkGap = Math.max(0, planned - available);
+      taxPaid = y.monthlyTax;
+      income = flow.salary + flow.bonus + flow.pension;
+      spend = Math.max(0, available - actual);
+      if (includeRows) workMonths.push({
+        calendar: flow.calendar, spend, bank: bankIn, etf: actual - bankIn,
+        bonusETF: flow.bonusETF, srs: flow.srsIn, tax: taxPaid
+      });
+    } else {
+      taxPaid = y.draws ? y.drawTax * flow.draw / y.draws : 0;
+      income = flow.pension + flow.other;
+      spend = flow.need;
+      const beforeBank = bank;
+      const beforeEtf = etf;
+      regularGap = take(spend + taxPaid - income - flow.draw);
+      bankRegular = bank - beforeBank;
+      etfRegular = etf - beforeEtf;
+    }
+    const bankBeforeExtra = bank;
+    const etfBeforeExtra = etf;
+    const extraGap = take(flow.extra);
+    const monthlyLiquidGap = regularGap + extraGap;
+    workGap += monthlyWorkGap;
+    liquidGap += monthlyLiquidGap;
+    if (firstGap === null && monthlyWorkGap + monthlyLiquidGap > 1e-7) firstGap = m;
+    if (includeRows) {
+      period.months++;
+      period.income += income;
+      period.tax += taxPaid;
+      period.spend += spend;
+      period.extra += flow.extra;
+      period.save += saved;
+      period.srsIn += flow.srsIn;
+      period.srsDraw += flow.draw;
+      period.cpfIn += flow.cpf;
+      period.cpfTransfer += flow.cpfTransfer;
+      period.workGap += monthlyWorkGap;
+      period.liquidGap += monthlyLiquidGap;
+      const closing = snapshot(m + 1);
+      period.ledger.push({
+        calendar: flow.calendar, opening, closing,
+        bankInterest, bankIn, bankRegular, bankExtra: bank - bankBeforeExtra,
+        etfReturn, etfIn, etfShock: etfBeforeReturn - opening.etf, bonusETF: flow.bonusETF,
+        etfRegular, etfExtra: etf - etfBeforeExtra,
+        srsReturn: srs - opening.srs - flow.srsIn + flow.draw, srsIn: flow.srsIn,
+        srsOut: -flow.draw, srsDraw: flow.draw,
+        cpfInterest: flow.cpfBalance - flow.cpfOpening - flow.cpf,
+        cpfIn: flow.cpf, wageCpf: flow.wageCpf ?? 0, bonusCpf: flow.bonusCpf ?? 0,
+        cpfTransfer: flow.cpfTransfer, cpfOut: -flow.cpfTransfer, cpfPremium: -flow.cpfPremium,
+        income, salary: flow.salary, bonus: flow.bonus, pension: flow.pension, other: flow.other,
+        tax: taxPaid, workTax: working ? taxPaid : 0, srsTax: working ? 0 : taxPaid,
+        spend, workSpend: working ? spend : 0, retirementSpend: working ? 0 : spend,
+        extra: flow.extra, save: saved, workGap: monthlyWorkGap, liquidGap: monthlyLiquidGap, regularGap, extraGap,
+        effectiveAvailable, plannedSaving, srsRoom: flow.srsRoom ?? 0
+      });
+      if (m + 1 === work || m + 1 === life || months[m + 1].year !== year) {
+        rows.push({...period, ...closing});
+        period = null;
+      }
+      points.push(closing);
+    }
+  }
+  const end = snapshot(life);
+  return {
+    end, retired, rows, points, workMonths, target, workGap, liquidGap, firstGap,
+    work, life, realEnd: end.liquid / growth(p.infl, life),
+    ok: workGap <= tolerance && liquidGap <= tolerance && end.liquid >= target - tolerance
+  };
+}
+
+function solve(p, plan) {
+  const mix = fraction(p.mix);
+  // Search whole SGD totals. Round the ETF share to a cent and leave the remainder for the bank.
+  const split = total => {
+    const etf = Math.round(total * mix * 100) / 100;
+    return [total - etf, etf];
+  };
+  const test = total => simulate(p, plan, split(total), false).ok;
+  if (!plan.work || test(0)) return {contributions: [0, 0]};
+
+  let capacity = Infinity;
+  for (const flow of plan.months.slice(0, plan.work)) {
+    const step = growth(p.saveGrowth, Math.floor(flow.m / 12) * 12);
+    capacity = Math.min(capacity, cashAfterCommitments(flow, plan.years.get(flow.year)) / step);
+  }
+  if (capacity < -1e-7) {
+    return {
+      contributions: [0, 0],
+      diagnostic: '部分工作月份的收入不足以覆盖税款、SRS 和计划的奖金投资。以下按零额外投入测算。'
+    };
+  }
+  let high = Math.max(0, Math.floor(capacity + 1e-7));
+  if (!test(high)) {
+    return {
+      contributions: split(high),
+      diagnostic: '没有可行方案。以下按整个工作期可负担的最高起算月投入测算。'
+    };
+  }
+  let low = 0;
+  while (high - low > 1) {
+    const mid = Math.floor((low + high) / 2);
+    if (test(mid)) high = mid;
+    else low = mid;
+  }
+  return {contributions: split(high)};
+}
+
+const languageKey = 'retirement-planner-language';
+let language = 'zh-CN';
+try {
+  if (localStorage.getItem(languageKey) === 'en') language = 'en';
+} catch {}
+const english = {
+  "输入参数说明": "Input guide",
+  "按表单顺序展开各组，查看该填什么。所有金额使用 SGD，百分比直接填数字，例如 2.5 代表 2.5%。": "Expand each group to see what to enter, in the same order as the form. Use SGD for amounts and enter percentages as numbers, such as 2.5 for 2.5%.",
+  "填写用来对齐账户余额和工资的月份，例如 2027-01。资产用该月月初的数值。": "Enter the month that anchors your salary and account balances, such as 2027-01. Use balances as of the start of that month.",
+  "填起算月的实际年龄，可填小数。比如 29 岁 6 个月填 29.5。": "Enter your age at the start of the first month. For example, enter 29.5 for 29 years and six months.",
+  "填打算停止工作并开始靠退休资金生活的年龄，例如 60 岁。已退休可填起算年龄。": "Enter the age at which you plan to stop working and begin living on retirement funds, such as 60. If already retired, use your starting age.",
+  "填你希望资金至少撑到的年龄，例如 95 岁。必须晚于退休年龄。": "Enter the age you want your funds to last to, such as 95. It must be later than your retirement age.",
+  "填退休后平均每月的日常开支，例如 S$6,000。计划中的大额单次支出可另填。": "Enter your average monthly living expenses in retirement, such as S$6,000. Enter a planned large one-off expense separately.",
+  "如果 S$6,000 是按现在物价估的，选「今天购买力」。如果 S$6,000 就是退休第一月预计花的钱，选「退休首月金额」。": "Choose “In today’s purchasing power” if S$6,000 is based on prices at the start of the plan. Choose “In first-month retirement prices” if it is the actual dollar amount you expect to spend that month.",
+  "填用于退休预算的年通胀假设，例如填 2.5 代表每年 2.5%。": "Enter an annual inflation assumption for the retirement budget. Enter 2.5 for 2.5% per year.",
+  "填规划结束时希望留在银行和普通 ETF 的最低金额，以起算时购买力表示。例如想留相当于今天 S$100,000 的缓冲，就填 100,000。只要求支出撑到规划年龄，可以填 0。": "Enter the minimum you want left in bank savings and ordinary ETFs at the end, measured in purchasing power at plan start. Enter 100,000 to keep a buffer worth S$100,000 at that date. Enter 0 if covering expenses through the end age is enough.",
+  "填起算月月初可用于规划的银行存款总额，例如活期和定期存款。": "Enter the opening balance of bank savings available for this plan, such as savings accounts and fixed deposits.",
+  "填起算月月初普通投资账户里的 ETF 市值。SRS 和 CPF 内的持仓随各自账户余额填写。": "Enter the opening market value of ETFs in your regular investment accounts. Include SRS and CPF holdings with their respective account balances.",
+  "填起算月月初 SRS 账户的现金和投资市值合计。没开 SRS 或余额为零就填 0。": "Enter the combined value of cash and investments in your SRS account at the start. Enter 0 if you have no SRS balance.",
+  "填同一天 CPF 各账户余额的合计，可参考 CPF 账单。工具会据此估算各分账。": "Enter your total CPF balance across accounts on the same date, using your CPF statement. The planner estimates the split across accounts.",
+  "填对银行存款的长期年化利率预期，例如 3 代表 3%。有多种存款时可以填你预计的综合利率。": "Enter your expected long-term annual interest rate on bank savings. Enter 3 for 3%. For several deposits, use an expected blended rate.",
+  "填普通 ETF 的长期年化总回报假设，例如 5 代表 5%。如假设股息会再投资，可将股息计入回报。": "Enter the assumed long-term annual total return on ordinary ETFs. Enter 5 for 5%. Include distributions if you expect to reinvest them.",
+  "按 SRS 账户内的现金和投资组合填写长期年化回报。若 SRS 以现金为主，直接采用普通 ETF 回报会高估余额。": "Enter a long-term annual return for the mix of cash and investments held in SRS. If SRS is mostly cash, using the ordinary ETF return can overstate the balance.",
+  "填工资单上扣掉员工 CPF 后、扣个人所得税前的每月工资。例如税前月薪 S$6,500、员工 CPF S$1,300，这里填 S$5,200。": "Enter monthly salary after employee CPF and before personal income tax. For example, with gross salary of S$6,500 and employee CPF of S$1,300, enter S$5,200.",
+  "填全年预计税前奖金总额，包含尚未扣掉的员工 CPF。例如年底奖金 S$12,000 就填 12,000。工具在工作现金流中按月平均。": "Enter your expected annual gross bonus before employee CPF. For a S$12,000 year-end bonus, enter 12,000. The planner averages it across working months.",
+  "填预计每年工资和奖金一起增长的百分比。计划维持目前金额时填 0。": "Enter the percentage by which salary and bonus are expected to grow together each year. Enter 0 to keep their current amounts.",
+  "只有设置了工作期间的一次性支出，这一栏才显示。例如计划几年后支付一笔装修费，可填预期的年涨幅。": "This appears when a one-off expense is scheduled during your working years. For a renovation planned several years ahead, enter the expected annual increase in its cost.",
+  "填希望反推出来的每月银行存款和普通 ETF 投入每年增长多少。每月投入金额打算保持不变就填 0。": "Enter the annual growth you want for the solved monthly bank deposits and regular ETF investments. Enter 0 to keep the monthly amounts flat.",
+  "填扣掉员工 CPF 后，愿意直接拿去买 ETF 的奖金比例。填 0 表示工具不会从奖金单独拨钱买 ETF。": "Enter the share of your bonus after employee CPF that you want invested directly in ETFs. Enter 0 for no separate bonus-funded ETF investment.",
+  "填每月反推出来的新增投入中，打算给普通 ETF 的比例。例如填 60，每 S$1,000 新增投入中，S$600 买 ETF、S$400 存银行。奖金拨去买 ETF 的比例在上一栏单独设置。": "Enter the share of the solved monthly contribution going to ordinary ETFs. At 60%, each S$1,000 of new contributions puts S$600 in ETFs and S$400 in the bank. Set the share of the bonus separately.",
+  "填每个完整工作年打算供款的 SRS 金额，例如 S$6,000 相当于工具每月预留 S$500，再受该年剩余额度限制。": "Enter the SRS amount you plan to contribute in a full working year. For example, S$6,000 sets aside up to S$500 a month, subject to the remaining annual allowance.",
+  "按你计划供款时的身份，选「公民 / PR」或「外国人」。": "Choose citizen/PR or foreigner according to your status when you plan to contribute.",
+  "填目前预计的单次自付费用，例如装修、买车或一笔医疗开支。以起算时价格填写，没有就填 0。": "Enter the estimated out-of-pocket cost of one event, such as a renovation, car purchase or medical bill. Use prices at plan start, or enter 0 if there is no expense.",
+  "填预计支付那笔费用时的年龄。比如预计 35 岁装修，就填 35。": "Enter the age when you expect to pay the one-off expense. For a renovation at age 35, enter 35.",
+  "按你的新加坡税务身份为工作收入选择居民或非居民模式。": "Choose the resident or non-resident employment setting based on your Singapore tax residency.",
+  "填工资单上的每月员工 CPF 扣款。例：工资 S$6,500，实际扣 S$1,300，这里填 S$1,300。": "Enter the employee CPF deduction on your monthly payslip. For a S$1,300 deduction from a gross salary of S$6,500, enter S$1,300.",
+  "填雇主每月另外缴入你 CPF 的金额，可查工资单或 CPF 供款记录。": "Enter the separate amount your employer pays into your CPF each month. Check your payslip or CPF contribution record.",
+  "填全年奖金里实际由员工承担的 CPF 合计。看年度工资单或奖金发放记录。": "Enter total employee CPF deducted from the year’s bonuses. Check your annual payslip or bonus statements.",
+  "填雇主为全年奖金额外缴的 CPF 合计。若奖金没有雇主 CPF 供款，填 0。": "Enter total employer CPF on the year’s bonuses. Enter 0 if there is no employer CPF on the bonus.",
+  "填预计员工和雇主的 CPF 供款金额每年增长多少。预计供款不变时填 0。工资涨幅另填，工具不会用工资自动重算实际 CPF 供款。": "Enter expected annual growth in employee and employer CPF contributions. Enter 0 if you expect them to stay flat. Salary growth is a separate input. The planner uses the CPF amounts you enter.",
+  "填你符合资格的其他年度税务减免，例如符合资格的家庭减免。工具已单独处理员工 CPF、SRS 和工作收入减免，其他减免金额应与这三项分开。": "Enter any other annual tax relief you qualify for, such as qualifying family relief. The planner already accounts separately for employee CPF, SRS and Earned Income Relief.",
+  "填起算日历年适用的居民所得税回扣金额，单位 SGD。不确定有适用回扣时可填 0。": "Enter the dollar value of any applicable resident income tax rebate in the starting calendar year. Enter 0 if no rebate is known to apply.",
+  "只在非 1 月起算时显示。比如 7 月起算，填写同年 1–6 月的税前工资及奖金合计。": "Shown for starts after January. If the plan starts in July, enter the same year’s gross salary and bonuses from January through June.",
+  "只在非 1 月起算时显示。填写同年起算月之前已扣、符合减免资格的员工 CPF 金额。": "Shown for starts after January. Enter qualifying employee CPF deducted earlier in the same calendar year.",
+  "只在非 1 月起算时显示。填写同年起算月之前已缴入 SRS 的金额，可查供款记录。": "Shown for starts after January. Enter the amount already paid into SRS earlier in the same calendar year, using your contribution records.",
+  "只在非 1 月起算时显示。比如 7 月起算，填写你已为同年工作收入预留的所得税。以后月份只预留剩余部分。": "Shown for starts after January. If the plan starts in July, enter the tax you have already set aside for that calendar year’s employment income. The planner reserves the remainder in later months.",
+  "查你首次向 SRS 供款时适用的免罚提款年龄，填在这里。比如你 60 岁退休、免罚年龄是 63 岁，工具从 63 岁开始提款。": "Enter the penalty-free withdrawal age applicable when you first contributed to SRS. If you retire at 60 and that age is 63, the planner starts withdrawals at 63.",
+  "想按新加坡税务居民的税阶估算，选「新加坡居民累进税」。想直接假设每笔毛提款承担一个固定比例的税，选「自填全额有效税率」。": "Choose the Singapore resident progressive method to estimate tax from resident brackets, or enter an effective rate to apply a fixed tax percentage to gross withdrawals.",
+  "只有选择「自填全额有效税率」时才显示。例如填 5，代表每 S$1,000 的适用提款预留 S$50 税。": "Shown only in effective-rate mode. Enter 5 to set aside S$50 of tax for each S$1,000 of withdrawals to which the rate applies.",
+  "填退休期其他新加坡应税收入的全年金额，用来估计 SRS 提款可能落入的税阶等税务影响。例如有每年 S$12,000 的应税收入，就填 12,000。实际可花的税后收入请填「其他退休月净收入」。": "Enter the annual amount of other taxable Singapore retirement income for tax calculations such as the applicable bracket on SRS withdrawals. Enter 12,000 if you expect S$12,000 of taxable income per year. Enter spendable after-tax income separately under other monthly net retirement income.",
+  "选择实际领取人对应的男性或女性估算口径。两种选择都按 Standard Plan 估算。": "Choose the male or female estimate for the person receiving the payout. Both use the Standard Plan.",
+  "填写你计划开始领 CPF LIFE 的年龄，可选 65 至 70 岁。例如打算延迟到 67 岁，就填 67。": "Enter the age when you plan to start CPF LIFE payouts, between 65 and 70. Enter 67 if you plan to defer until age 67.",
+  "填写你对未来 FRS 每年增长的假设。用于估计你 55 岁那年的 FRS，并影响估算的 RA 留存额和 55 岁提款。": "Enter the annual increase you assume for future Full Retirement Sums. It estimates the FRS for the year you turn 55 and affects the projected RA allocation and age-55 withdrawal.",
+  "如果提供手动 RA 金额，选出这个金额对应的是 55 岁还是 65 岁。金额填 0 时，工具会选用自己的预测。": "If you enter a manual RA balance, select whether that balance is for age 55 or 65. With a zero override, the planner uses its projection.",
+  "有自己的 RA 预测时可填该金额，并选对应年龄。想让工具从 CPF 余额和供款自动估算，通常填 0。": "Enter your own RA projection and select its reference age if you have one. Usually enter 0 to let the planner estimate it from CPF balances and contributions.",
+  "填退休第一月预计实收的其他经常性收入，例如扣税后的租金、年金或兼职收入。CPF LIFE 和 SRS 提款由其他项目处理。": "Enter other recurring cash income expected in your first retirement month, such as after-tax rent, other annuity payments or part-time pay. CPF LIFE and SRS withdrawals are calculated separately.",
+  "填上述其他退休净收入每年的增长百分比。收入预计一直一样，或者没有其他退休收入，就填 0。": "Enter annual growth in the other net retirement income above. Enter 0 if that income will stay flat or you do not expect any.",
+  "CPF LIFE 月领估算性别": "Sex for CPF LIFE payout estimate",
+  "男性": "Male",
+  "女性": "Female",
+  "男性按 CPF Board 的 2026 年 Standard Plan 示例估算。": "The male estimate uses CPF Board’s 2026 Standard Plan examples.",
+  "女性估算以 CPF Board 的 2025 年 Standard Plan 月领区间为参考，用区间下限与上限之比调整男性示例，延迟领取沿用相同的调整比例。": "The female estimate scales the male examples using the lower-to-upper ratios from CPF Board’s 2025 Standard Plan payout ranges. It uses the same adjustment for deferred payouts.",
+  "模型将上述 CPF 年利率用于整个规划期。CPF Board 已公布 SA、RA 与 MediSave 的 4% 利率下限至 2027 年底。": "The model applies these annual CPF rates throughout the projection. CPF Board has announced the 4% floor for SA, RA and MediSave through December 2027.",
+  "同一 RA 余额下，男性估算在 65／70 岁分别为 {0}／{1}。女性估算将两者乘以 {2}。该比例在 RA {3}（{4} ÷ {5}）与 {6}（{7} ÷ {8}）之间插值，区间外沿用最接近一档的比例。": "For the same RA balance, the male estimates at ages 65 and 70 are {0} and {1}. The female estimate multiplies both by {2}. This ratio is interpolated between RA {3} ({4} ÷ {5}) and {6} ({7} ÷ {8}). Outside the range it uses the nearest ratio.",
+  "用于选择 Standard Plan 月领估算方式，只影响月领和使用月领的现金流结果。": "Selects the Standard Plan payout method. It affects the payout and cash flow that includes it.",
+  "CPF Board 月领区间（PDF）": "CPF Board payout ranges (PDF)",
+  "CPF Board 月领估算器": "CPF Board Monthly Payout Estimator",
+  "CPF Board 利率公告": "CPF Board interest rate announcement",
+  "CPF LIFE 月领估算依据": "How CPF LIFE payouts are estimated",
+  "月领使用自动推算的 RA 余额。": "The payout uses the projected RA balance.",
+  "CPF 情景使用输入的供款与估算分账。未来 FRS 按假设增长。模型未扣未来 OA 住房支出，也未逐笔模拟 MediSave 封顶、额外利息或领取资格。": "The CPF scenario uses the entered contributions and estimated account balances. Future FRS values use the selected growth assumption. The projection omits future OA housing debits, MediSave caps, extra interest and individual withdrawal eligibility.",
+  "决定模拟的第一个月份，也决定首个收入与计税日历年。": "Sets the first projection month and the first calendar year used for income and tax.",
+  "输入起算年龄。每经过一月增加 1/12 岁；年龄事件在首个达到门槛的模拟月份发生。": "Starting age. Each month adds 1/12 of a year. An age-based event occurs in the first projected month that reaches its threshold.",
+  "工作月数 = 向上取整〔（退休年龄 − 起算年龄）× 12〕；从退休月开始改用退休支出。": "Working months are the ceiling of (retirement age − starting age) × 12. The retirement budget applies from the retirement month.",
+  "规划月数 = 向上取整〔（规划至年龄 − 起算年龄）× 12〕；取最后一个模拟月结束后的资产。": "The horizon is the ceiling of (end age − starting age) × 12. The final balance is measured after the last projected month.",
+  "输入基础退休生活费。每月乘以按所选金额口径累计的通胀系数。": "Base monthly retirement expenses, multiplied by accumulated inflation from the reference date you selected.",
+  "选今天购买力时从起算月开始计通胀；选退休首月金额时，退休首月系数为 1，之后再计通胀。": "Purchasing power at plan start applies inflation from the start month. A first-retirement-month amount has a factor of 1 that month and grows afterward.",
+  "用于退休支出、退休期一次性支出，以及把规划终点金额换回起算时购买力。": "Inflates retirement living costs and one-off retirement expenses and converts final balances back to purchasing power at plan start.",
+  "你设定的最低期末余额。先按规划年数累积通胀，再和期末银行及 ETF 的名义余额比较。": "Your minimum closing balance. The target is inflated across the horizon and compared with the nominal closing bank and ETF balances.",
+  "指定起算月发生任何利息、投入、CPF 转入及支出前的银行余额。": "Opening bank balance before the first month’s interest, deposits, CPF transfer or spending.",
+  "指定起算月发生任何收益、投入及提款前的普通 ETF 市值。": "Opening non-SRS ETF value before the first month’s returns, contributions or withdrawals.",
+  "指定起算月发生任何收益、供款及提款前的 SRS 余额。": "Opening SRS balance before the first month’s returns, contributions or withdrawals.",
+  "模型按起算年龄对应的供款比例估算 OA、SA／RA 和 MediSave 期初分账，比例并非实测余额。": "The model estimates opening OA, SA/RA and MediSave using contribution proportions for the starting age.",
+  "换成有效月利率。若当月有 CPF 转入，先加到月初余额，再计息。": "Converted to an effective monthly rate. A CPF transfer is credited before interest is calculated that month.",
+  "换成有效月回报，先作用于月初 ETF 市值，再记月度投入和支出。": "Converted to an effective monthly return, applied before monthly ETF investments and withdrawals.",
+  "换成有效月回报，并用同一回报率估算开始提款时的 120 个月摊还额。": "Converted to an effective monthly return and also used to size the 120-month SRS payout.",
+  "填写已扣员工 CPF、未扣所得税的工资。算现金收入直接使用，算税前收入时加回员工 CPF。": "Enter salary after employee CPF and before income tax. Cash flow uses it as entered; gross tax income adds employee CPF back.",
+  "年奖金除以 12 分到工作月；工作现金流只计入扣除奖金员工 CPF 后的金额。": "Annual bonus is divided by 12 across working months. Working cash flow uses the amount after employee CPF on the bonus.",
+  "从起算月起每满 12 个月，工资与年奖金乘上一次相同的增长系数。": "Salary and the annual bonus both grow at this rate every 12 months from the start.",
+  "仅用于发生在工作期的一次性支出，从起算月累积至支出月。": "Applies only to a one-off expense that occurs while working, compounded from the start month.",
+  "起算月反推的额外存款和普通 ETF 投入，每满 12 个月按此涨幅调整。": "The solved starting contributions to bank and ETFs change by this percentage every 12 months.",
+  "扣员工 CPF 后的月均奖金 × 此比例，作为额外的奖金 ETF 投入。": "Monthly bonus after employee CPF × this share is invested separately in ETFs.",
+  "反推的月度新增投入总额 × 此比例，四舍五入至分后投入 ETF；剩余存入银行。": "The solved monthly total × this share goes to ETFs, rounded to cents. The rest goes to the bank.",
+  "计划年供款 ÷ 12 为工作月上限，同时不能超过该日历年剩余的 SRS 额度。": "Planned annual contribution ÷ 12 caps each working month, subject to the remaining calendar-year SRS allowance.",
+  "决定模型使用的 SRS 年度供款额度。": "Sets the SRS annual contribution allowance used by the model.",
+  "以起算时购买力输入，到发生月份按工作或退休通胀折算，从银行和 ETF 按余额比例支付。": "Enter purchasing power at plan start. At the event month it is inflated using the applicable phase rate and paid proportionally from bank savings and ETFs.",
+  "在首个达到此年龄的月份记入一次性支出；支出金额为 0 时此年龄不影响结果。": "The one-off expense occurs in the first month at this age. The age has no effect when the expense is zero.",
+  "居民模式使用内置累进税及适用减免。非居民模式取毛收入 × 15% 和无个人减免的居民累进税计算值两者之高。": "Resident mode uses progressive rates and applicable reliefs. Non-resident mode takes the higher of 15% of gross income and progressive tax without personal reliefs.",
+  "加回至工资以还原税前收入，同时计入 CPF 供款。居民情景也把它计入合资格 CPF 减免。": "Added back to recover gross salary and included in CPF contributions. Resident mode includes it among the qualifying reliefs.",
+  "与员工供款一起进入 CPF 账户预测；工资现金流和员工 CPF 减免不包含这部分。": "Included in the CPF account projection alongside employee contributions. It is excluded from salary cash flow and employee CPF relief.",
+  "年额 ÷ 12 计入工作月，最高不超过该月税前奖金，并减少奖金现金流。": "Annual amount ÷ 12 is applied in working months, capped at gross monthly bonus. It reduces bonus cash flow.",
+  "年额 ÷ 12 计入工作月，增加 CPF 供款。": "Annual amount ÷ 12 is applied in working months and added to CPF contributions.",
+  "四项员工与雇主 CPF 供款，每满 12 个月按此增长；工具沿用你输入的供款金额。": "All four employee and employer contribution inputs grow at this rate every 12 months.",
+  "有工作毛收入的居民计算，和其他个人减免合并，个人减免合计最高 S$80,000。": "For resident calculations with gross work income, this is combined with other reliefs, subject to the model’s S$80,000 total relief cap.",
+  "只有起算日历年的居民工作所得税会按此抵扣，抵扣后税额最低为零。": "Reduces resident employment tax only in the starting calendar year, with a floor of zero.",
+  "非 1 月起算时，加入该年税前工资和奖金，影响该年计税。": "For starts after January, this is added to that year’s gross salary and bonus for tax.",
+  "非 1 月起算时，加入该年已发生的员工 CPF 减免；已计入账户的存款由期初余额单独输入。": "For starts after January, this is included in the year’s employee CPF relief. The opening CPF balances are entered separately.",
+  "非 1 月起算时，计入已用的年度 SRS 额度及可能适用的减免；期初 SRS 余额另填。": "For starts after January, this uses part of the annual SRS allowance and may count toward relief. Opening SRS savings are entered separately.",
+  "非 1 月起算时，从该年预计工资税扣除，再把剩余金额分给本年模拟的工作月。": "For starts after January, this reduces the year’s employment tax still to be set aside before it is allocated to the projected working months.",
+  "最早提款时间取退休月份和达到设定免罚年龄月份两者中较晚的一个。": "The earliest withdrawal month is the later of retirement and the specified penalty-free age.",
+  "居民模式对合资格提款额的 50% 计算新增所得税；自填模式按有效税率估算。": "Resident mode computes incremental tax on half of eligible withdrawals. Custom mode applies an effective rate.",
+  "只有自填有效税率模式才会用到。按扣除同年供款抵销后的毛提款乘以百分比。": "Only used in custom mode. The percentage applies to gross withdrawals after the same-year contribution offset.",
+  "按每年退休月数 ÷ 12 折算，在居民税计算中作为其他应税收入。": "Prorated by retirement months ÷ 12 in each year and used as other taxable income in resident tax calculations.",
+  "在首个达到该年龄的月份开始计 CPF LIFE，已开始领取的计划从起算月计入。": "Payouts start in the first month at this age. Plans starting after that age include the payout from the first projected month.",
+  "55 岁年份在 2027 年之后时，用 S$228,200 ×（1 + 增幅）^(满 55 岁年份 − 2027)。": "For age-55 years after 2027, use S$228,200 × (1 + growth rate)^(year turning 55 − 2027).",
+  "只在手动 RA 余额大于零时使用。根据所选年龄使用 CPF LIFE 示例表对应的 RA 列。": "Used only for a positive manual RA balance. It selects the matching age column in the CPF LIFE reference table.",
+  "正数覆盖自动 RA 的月领估算，55 岁转入银行仍根据账户预测。为 0 时使用自动 RA 或旧版保留的月领。": "A positive amount overrides the projected RA for payout estimation only. Zero uses the projected RA or a retained legacy payout.",
+  "输入退休第一个月的其他净收入；从退休月计入，与 CPF LIFE 和 SRS 提款分列。": "Enter net income from other sources in the first retirement month. It is projected separately from CPF LIFE and SRS withdrawals.",
+  "其他退休净收入从退休首月按有效月增长率累积。": "Other net retirement income grows at the effective monthly rate from the first retirement month.",
+  "参数与计算说明": "Assumptions and calculations",
+  "以下记录本次方案实际采用的输入和主要推算。展开各输入分类可逐项查看；逐年表格仍可点开核对逐月金额。": "This section records the inputs and calculations for the submitted plan. Expand each group to review its inputs. Select a figure in the annual table to check the monthly amounts.",
+  "本次推算": "Calculated for this plan",
+  "输入参数与用途": "Inputs and how they are used",
+  "本次结果": "Calculated value",
+  "计算过程": "Calculation",
+  "参数": "Input",
+  "本次提交": "Submitted value",
+  "如何使用": "How the model uses it",
+  "模拟期间": "Projection dates",
+  "共 {0} 个月，前 {1} 个月工作，从 {2} 起退休。": "{0} months in total, with {1} working months and retirement starting in {2}.",
+  "{0} × 退休首月通胀系数 {1}。": "{0} × first-retirement-month inflation factor of {1}.",
+  "退休时及期末可动用资产": "Liquid assets at retirement and at plan end",
+  "退休时 = 银行 {0} + ETF {1}。期末 = 银行 {2} + ETF {3}。SRS 和 CPF 余额分开记录，其已进入银行的款项会反映在银行余额中。": "At retirement = bank {0} + ETFs {1}. At plan end = bank {2} + ETFs {3}. SRS and CPF balances are tracked separately. Amounts transferred to the bank are reflected in its balance.",
+  "你设定的目标 {0} × 全期通胀系数 {1} = 期末名义目标 {2}。实际期末余额 {3} ÷ 同一系数 = {4}（起算时购买力）。": "Your target of {0} × the full-horizon inflation factor of {1} = nominal end target of {2}. Closing assets of {3} ÷ the same factor = {4} in purchasing power at plan start.",
+  "起算月反推投入": "Solved starting contribution",
+  "按整新元搜索同时满足资金缺口与期末目标的最低可负担投入。ETF = {0} × {1}%，四舍五入至分，得 {2}；银行 = {0} − {2} = {3}。{4}": "The planner searches whole SGD amounts for the lowest affordable contribution that covers spending and meets the end target. ETFs = {0} × {1}%, rounded to {2}. Bank = {0} − {2} = {3}. {4}",
+  "首个工作月可消费额": "Available spending in the first working month",
+  "工资 {0} + 扣员工 CPF 后的月均奖金 {1} + CPF LIFE {2} − 税预留 {3} − SRS {4} − 银行投入 {5} − 普通 ETF 投入 {6} − 奖金 ETF 投入 {7}，最低为零。": "Salary {0} + monthly bonus after employee CPF {1} + CPF LIFE {2} − tax reserve {3} − SRS {4} − bank contribution {5} − regular ETF contribution {6} − bonus ETF contribution {7}, with a floor of zero.",
+  "首个工作月预留税": "Tax set aside in the first working month",
+  "{0} 年毛收入 {1} − 已应用减免 {2} = 应税基数 {3}（最低为零）。本年工资税 {4} 扣除已预留 {5}（最低为零），再除以本年剩余的 {6} 个模拟工作月。": "{0} gross income {1} − applied reliefs {2} = employment tax base {3}, with a floor of zero. Annual employment tax {4} minus the amount already set aside {5} is floored at zero and divided by the year’s {6} projected working months.",
+  "首个工作月 CPF 及奖金": "CPF contributions and bonus in the first working month",
+  "CPF 供款 = 工资供款 {0} + 奖金供款 {1}。现金奖金 = 税前月均奖金 {2} − 员工奖金 CPF {3}；奖金 ETF 投入 = 现金奖金 {4} × {5}% = {6}。": "CPF contributions = salary contributions {0} + bonus contributions {1}. Cash bonus = monthly gross bonus {2} − employee CPF on the bonus {3}. Bonus invested in ETFs = cash bonus {4} × {5}% = {6}.",
+  "资金缺口与达标": "Shortfalls and goal check",
+  "未达到目标": "Goal unmet",
+  "全期工作现金流缺口 {0}，可动用资产资金缺口 {1}。两项各不超过 S$0.005，且期末实际名义余额达到名义目标（容差 S$0.005），才判为达标。": "The working cash flow shortfall is {0} and the liquid asset funding shortfall is {1}. Each must be at most S$0.005, and nominal closing assets must meet the nominal end target within S$0.005.",
+  "SRS 预计提款": "Projected SRS withdrawals",
+  "开始提款月的期初余额 {0}，月回报率 {1}%。按余额 × 月回报率 ÷〔1 − (1 + 月回报率)^−120〕摊还；零利率用余额 ÷ 120。实际提款受余额限制，第 120 月取余款。": "Opening balance {0}, monthly return {1}%. Payment = balance × monthly return ÷ [1 − (1 + monthly return)^−120], or balance ÷ 120 at zero return. Withdrawals are capped at the available balance and month 120 takes the remainder.",
+  "规划期内未开始": "Starts after the plan ends",
+  "当前规划的首个可提款月份为 {0}。": "The first projected withdrawal month is {0}.",
+  "CPF 期初分账（估算）": "Estimated opening CPF balances",
+  "按起算年龄对应的供款分配比例估算 OA {0}、SA {1}、RA {2}、MediSave {3}。OA 按年化 {4}%，SA、RA 与 MediSave 按年化 {5}%，分别折为有效月利率。每月先计利息再记供款。": "Contribution shares for the starting age give OA {0}, SA {1}, RA {2}, and MediSave {3}. The annual rates of {4}% for OA and {5}% for SA, RA and MediSave are converted to effective monthly rates. Interest is applied before monthly contributions.",
+  "55 岁对应全额退休存款（FRS）": "Full Retirement Sum (FRS) for the year age 55 is reached",
+  "{0} 年情景值 = S$228,200 × (1 + {1}%)^{2}。": "{0} scenario = S$228,200 × (1 + {1}%)^{2}.",
+  "按模型的 {0} 年内置 FRS 表取值。": "Uses the model’s built-in FRS value for {0}.",
+  "55 岁 CPF 转入银行（情景）": "Projected CPF transfer to bank at age 55",
+  "{0} 月初 OA {1} + SA {2}；RA 留存两者合计与 FRS {3} 中的较小值 {4}，余额 {5} 转入银行并在当月计息。MediSave 未参与。": "Opening OA {1} plus SA {2} in {0}. RA keeps {4}, the lower of the combined balances and FRS {3}. The remaining {5} is credited to the bank before that month’s interest. MediSave is excluded.",
+  "55 岁转入事件不在本规划期内，因此现金流未计入这笔转款。": "The age-55 event is outside the plan horizon, so this transfer does not enter projected cash flow.",
+  "65 岁 RA（模型分账）": "Projected RA at age 65",
+  "CPF LIFE 首月月领（Standard Plan）": "First monthly CPF LIFE payout (Standard Plan)",
+  "用 {0} 岁 RA {1}，参照两档示例余额 {2} 与 {3}，权重 =（{1} − {2}）÷（{3} − {2}）= {4}。对应 65／70 岁月领分别为 {5}／{6}；按开始年龄 {7} 岁计算 {5} +（{6} − {5}）× {8} 后四舍五入至整新元。{9}": "For RA {1} at age {0}, the reference balances are {2} and {3}. Weight = ({1} − {2}) ÷ ({3} − {2}) = {4}. Using this weight gives payouts of {5} at 65 and {6} at 70. At starting age {7}, the estimate is {5} + ({6} − {5}) × {8}, rounded to whole SGD. {9}",
+  "月领估算采用手动 RA。": "The estimate uses the manually entered RA.",
+  "月领估算采用模型 RA。": "The estimate uses the projected RA.",
+  "此方案沿用旧版导入的月领金额。": "This plan uses the payout retained from an earlier import.",
+  "用于估算月领的 RA 为零，因此月领为零。": "The RA used for payout estimation is zero, giving a zero payout.",
+  "规划期内 CPF LIFE 保费": "CPF LIFE premium within the plan",
+  "模型在 {0} 将当月 RA 移出 CPF 余额，计为 CPF LIFE 保费。": "In {0}, the model removes that month’s RA balance from CPF and treats it as the CPF LIFE premium.",
+  "本规划期没有记入新的 CPF LIFE 保费。": "The plan records no new CPF LIFE premium.",
+  "有效月回报率": "Effective monthly returns",
+  "年化转月度": "Annual to monthly",
+  "有效月回报 = (1 + 年化率)^(1/12) − 1。银行 {0}%，普通 ETF {1}%，SRS {2}%，CPF OA {3}%，其他 CPF 分账 {4}%。": "Effective monthly return = (1 + annual rate)^(1/12) − 1. Bank {0}%, regular ETFs {1}%, SRS {2}%, CPF OA {3}%, other CPF accounts {4}%.",
+  "公式中的金额最多显示两位小数，计算时使用原始精度。": "Amounts in the formulas are shown to two decimal places. The model uses full precision.",
+  "RA 起始额 {0}（55 岁留存或起算时已有的 RA）+ 累积利息 {1} + 后续记入 RA 的供款 {2}。若起算年龄已达 65 岁，此值取起算月 RA。": "Initial RA {0} (allocated at 55 or present at the start) + accumulated interest {1} + later RA contributions {2}. For plans starting at age 65 or older this equals the opening RA.",
+  "首次 SRS 提款所在年税额": "SRS tax in the first withdrawal year",
+  "{0} 年抵销后提款 {1} 的一半并入居民计税基数 {2}，计算增加的税。按每月提款占全年提款的比例分配。": "In {0}, half of withdrawals after the same-year offset ({1}) is added to the resident tax base of {2} to calculate the incremental tax. Monthly tax is proportional to withdrawals.",
+  "{0} 年抵销后提款 {1} × 自填有效税率 {2}%。按每月提款占全年提款的比例分配。": "In {0}, withdrawals after the same-year offset of {1} × custom effective rate of {2}%. Monthly tax is proportional to withdrawals.",
+  "男性较低档的 65／70 岁示例月领为 {0}／{1}，较高档为 {2}／{3}。{4}": "Male reference payouts at ages 65 and 70 are {0} and {1} at the lower balance and {2} and {3} at the upper balance. {4}",
+  "当前 RA 高于示例范围，使用最高两档向上外推。": "The RA exceeds the sample range, so the estimate extrapolates from the top two examples.",
+  "表单已填入示例数据，可以替换为自己的数字。": "The form starts with sample figures. Replace them with your own.",
+  "页面导航": "Page navigation",
+  "规划参数": "Plan inputs",
+  "界面语言": "Interface language",
+  "退休规划": "Retirement planner",
+  "填写收入、资产和退休目标，查看每月可消费、需存款和投入 ETF 的金额。": "Enter your income, assets, and retirement goals to estimate how much to spend, save, and invest in ETFs each month.",
+  "填写你的收入、现有资产、退休年龄和预计退休生活费。提交后，工具会估算工作期间每月可以花多少、需要存多少和投多少 ETF，并检查退休资产能否覆盖规划期内的支出。金额统一使用新加坡元（SGD）。": "Enter your income, current assets, retirement age, and expected living expenses in retirement. The planner estimates how much you can spend, save, and invest in ETFs each month while working, then checks whether your savings can cover your retirement expenses. All amounts are in Singapore dollars (SGD).",
+  "导出方案": "Export plan",
+  "导入方案": "Import plan",
+  "恢复初始值": "Restore defaults",
+  "提交参数": "Submit plan",
+  "方案结果": "Plan results",
+  "编辑参数": "Edit inputs",
+  "工作期月度分配": "Monthly allocation while working",
+  "查看工作月份": "Select a working month",
+  "资产走势": "Projected assets",
+  "显示口径": "Display in",
+  "名义金额": "Nominal amounts",
+  "起算时购买力": "Purchasing power at plan start",
+  "银行与 ETF、SRS 和两者合计的资产走势图": "Asset chart showing bank savings and ETFs, SRS, and their combined total",
+  "银行 + ETF": "Bank + ETFs",
+  "合计": "Total",
+  "查看月份": "Select a month",
+  "压力测试": "Stress tests",
+  "压力测试结果": "Stress test results",
+  "每行单独改变所列假设，沿用当前结果的投入金额。期末资产按起算时购买力显示。": "Each scenario changes one assumption and keeps the calculated contributions. End-of-plan assets are shown in purchasing power at plan start.",
+  "新加坡工作收入税计算明细": "Singapore employment income tax breakdown",
+  "IRAS 官方所得税率": "Official IRAS income tax rates",
+  "逐年现金流与资产": "Annual cash flow and assets",
+  "导出 CSV": "Export CSV",
+  "逐年现金流": "Annual cash flow",
+  "金额为名义新加坡元（SGD）。退休发生在年中时分两行。收入为扣员工 CPF 后、扣本模型列示税款前的现金流，SRS 提款另列。消费列在工作期显示留给消费的金额，退休期显示计划生活费。一次性支出和缺口另列。CPF 转入银行单独列示，已用于购买 CPF LIFE 的 RA 资金从 CPF 余额中移出。": "Amounts are in nominal SGD. A year with both work and retirement is shown in two rows. Cash income is after employee CPF and before the taxes shown here. SRS withdrawals, one-off expenses, and shortfalls are listed separately. Spending shows the available budget while working and planned living expenses in retirement. CPF transfers to the bank are listed separately. RA savings used for CPF LIFE are removed from the displayed CPF balance.",
+  "时间与目标": "Timeline and goals",
+  "起算月份": "Start month",
+  "起算时年龄（岁）": "Age at plan start (years)",
+  "退休年龄（岁）": "Retirement age (years)",
+  "规划至年龄（岁）": "Plan through age (years)",
+  "退休每月生活费": "Monthly retirement living expenses",
+  "生活费金额口径": "Retirement spending basis",
+  "今天购买力": "In today’s purchasing power",
+  "退休首月金额": "In first-month retirement prices",
+  "退休预算年通胀 %": "Annual retirement spending inflation (%)",
+  "期末可动用资产目标（起算时购买力）": "End-of-plan liquid asset target (purchasing power at plan start)",
+  "资产与收益": "Assets and returns",
+  "现有银行存款": "Current bank savings",
+  "现有普通 ETF": "Current non-SRS ETF holdings",
+  "现有 SRS 余额": "Current SRS balance",
+  "现有 CPF 总余额": "Current total CPF balance",
+  "存款年化 %": "Annual bank savings return (%)",
+  "ETF 年化 %": "Annual ETF return (%)",
+  "SRS 年化 %": "Annual SRS return (%)",
+  "工作收入与投入": "Employment income and contributions",
+  "月薪（扣员工 CPF 后、所得税前）": "Monthly salary after employee CPF and before income tax",
+  "年奖金（扣 CPF 前，按月摊分）": "Annual bonus before CPF, averaged monthly",
+  "年工资及奖金涨幅 %": "Annual salary and bonus growth (%)",
+  "工作期一次性支出年通胀 %": "Annual inflation for one-off expenses while working (%)",
+  "存款及普通 ETF 投入年增长 %": "Annual growth in bank and non-SRS ETF contributions (%)",
+  "奖金净额投资比例 %": "Share of bonus after employee CPF invested in ETFs (%)",
+  "月度新增投入分配给 ETF 的比例 %": "Share of additional monthly contributions invested in ETFs (%)",
+  "每年 SRS 供款": "Annual SRS contribution",
+  "SRS 年度额度身份": "Citizenship or PR status for the SRS limit",
+  "公民 / PR": "Singapore citizen or permanent resident",
+  "外国人": "Foreigner",
+  "计划中的一次性支出（起算时购买力）": "Planned one-off expense (purchasing power at plan start)",
+  "一次性支出发生年龄": "Age at one-off expense",
+  "新加坡所得税与 CPF": "Singapore income tax and CPF",
+  "工作收入税务": "Employment income tax status",
+  "新加坡税务居民": "Singapore tax resident",
+  "非居民雇员（一般规则）": "Non-resident employee (general rules)",
+  "每月员工 CPF": "Monthly employee CPF contribution",
+  "每月雇主 CPF": "Monthly employer CPF contribution",
+  "年度奖金员工 CPF": "Annual employee CPF on bonus",
+  "年度奖金雇主 CPF": "Annual employer CPF on bonus",
+  "CPF 供款年增长 %": "Annual CPF contribution growth (%)",
+  "其他合资格年度税务减免": "Other qualifying annual tax reliefs",
+  "起算年度税款抵扣（如适用）": "Start-year tax rebate (if applicable)",
+  "起算年度已发生的税前工资及奖金": "Gross salary and bonus already earned in the start year",
+  "起算年度已发生的合资格员工 CPF": "Qualifying employee CPF already contributed in the start year",
+  "起算年度已缴 SRS": "SRS already contributed in the start year",
+  "起算年度已预留税款": "Tax already set aside in the start year",
+  "退休收入与 SRS 提款": "Retirement income and SRS withdrawals",
+  "SRS 首次供款时适用的免罚年龄": "SRS penalty-free withdrawal age at first contribution",
+  "退休 SRS 税务": "Tax on SRS withdrawals in retirement",
+  "自填全额有效税率": "Custom effective rate on withdrawals",
+  "新加坡居民累进税": "Singapore resident progressive rates",
+  "SRS 提款的有效税率 %": "Effective tax rate on SRS withdrawals (%)",
+  "其他新加坡应税退休收入（全年金额）": "Other Singapore-taxable retirement income (annual)",
+  "CPF LIFE 开始年龄": "CPF LIFE payout start age",
+  "其他退休月净收入（退休时金额）": "Other net monthly retirement income (amount at retirement)",
+  "退休收入年增长 %（不含 CPF LIFE）": "Annual growth in other retirement income (%)",
+  "工作": "Working",
+  "退休": "Retirement",
+  "部分工作月份的收入不足以覆盖税款、SRS 和计划的奖金投资。以下按零额外投入测算。": "In some working months, income falls short of tax, SRS and planned bonus investments. The figures below assume zero additional contributions.",
+  "没有可行方案。以下按整个工作期可负担的最高起算月投入测算。": "The plan cannot meet its targets. The figures below use the highest starting contribution affordable throughout the working years.",
+  "退休规划工作台": "Retirement planner",
+  "{0}须在 {1} 至 {2} 之间。": "{0} must be between {1} and {2}.",
+  "{0}选项无效。": "Select a valid option for {0}.",
+  "起算月份须介于 1900-01 和 2199-12。": "The start month must be between 1900-01 and 2199-12.",
+  "退休年龄须等于或大于起算年龄。": "Retirement age must be at least the age at plan start.",
+  "退休日至规划终点须至少覆盖一个模拟月。": "The plan must include at least one month of retirement.",
+  "每年 SRS 供款超过所选身份的上限 {0}。": "The annual SRS contribution exceeds the {0} limit for the selected status.",
+  "奖金的员工 CPF 不可超过奖金。": "Employee CPF on the bonus cannot exceed the bonus.",
+  "一次性支出须发生在起算月至规划终点前的模拟月份。": "The one-off expense must fall within a month covered by the plan.",
+  "已缴 SRS 超过所选身份的年度上限。": "SRS already contributed exceeds the annual limit for the selected status.",
+  "已发生的员工 CPF 不可超过已发生的税前收入。": "Employee CPF already contributed cannot exceed gross income already earned.",
+  "请选择由退休规划工具导出的方案 JSON。": "Choose a plan JSON file exported from the retirement planner.",
+  "有效参数已保存在此浏览器。": "Plan inputs saved in this browser.",
+  "浏览器无法保存参数，可用「导出方案」备份。": "This browser could not save the inputs. Use Export plan to keep a copy.",
+  "期间": "Period",
+  "阶段": "Phase",
+  "月数": "Months",
+  "期末年龄": "Age at period end",
+  "银行": "Bank savings",
+  "可动用资产": "Liquid assets",
+  "合计（含 SRS）": "Total including SRS",
+  "现金收入": "Cash income",
+  "计提税款": "Tax provision",
+  "消费": "Spending",
+  "一次性支出": "One-off expenses",
+  "新增存款与 ETF": "New bank and ETF contributions",
+  "SRS 供款": "SRS contributions",
+  "SRS 毛提款": "Gross SRS withdrawals",
+  "CPF 供款": "CPF contributions",
+  "工作计划缺口": "Working cash-flow shortfall",
+  "资产提款缺口": "Withdrawal shortfall",
+  "{0} 至 {1}": "{0} to {1}",
+  "工作计划缺口 {0}": "Working cash-flow shortfall of {0}",
+  "资产提款缺口 {0}": "Withdrawal shortfall of {0}",
+  "期末可动用资产低于目标": "End-of-plan liquid assets are below target",
+  " 首次缺口在 {0}。": " The first shortfall occurs in {0}.",
+  "{0}。": "{0}.",
+  "当前假设下，现金流和期末资产均达到目标。": "Cash flow and end-of-plan assets meet the targets under these assumptions.",
+  "退休时可动用资产": "Liquid assets at retirement",
+  "{0} · 银行与 ETF": "{0} · Bank and ETFs",
+  "退休时 SRS": "SRS at retirement",
+  "{0} 起模拟提款": "Projected withdrawals start in {0}",
+  "规划期内未开始提款": "Withdrawals start after the plan ends",
+  "退休时 CPF 估算": "Estimated CPF at retirement",
+  "退休月期初余额": "Balance at the start of the retirement month",
+  "退休首月生活费": "Living expenses in the first retirement month",
+  "期末可动用资产": "End-of-plan liquid assets",
+  "期末可动用资产目标": "End-of-plan liquid asset target",
+  "当前从退休阶段起算。": "This plan starts in retirement.",
+  "按退休目标自动计算，奖金按月平均。": "Based on the retirement targets, with the bonus averaged monthly.",
+  "以下金额用于查看未达标情景，奖金按月平均。": "These amounts show a scenario that falls short of the targets. The bonus is averaged monthly.",
+  "可消费金额": "Available to spend",
+  "存入银行": "Bank savings contribution",
+  "投入普通 ETF": "Non-SRS ETF contribution",
+  "含奖金投资 {0}": "Includes {0} invested from the bonus",
+  "SRS 预留": "SRS set-aside",
+  "所得税预留": "Income tax set-aside",
+  "存款利率降 2 个百分点": "Bank savings rate down 2 percentage points",
+  "ETF 与 SRS 年回报降 2 个百分点": "ETF and SRS returns down 2 percentage points",
+  "退休当月 ETF 下跌 25%": "ETFs fall 25% in the retirement month",
+  "通胀升 1 个百分点": "Inflation up 1 percentage point",
+  "规划期延长 5 年": "Plan extended by five years",
+  "退休生活费增加 15%": "Retirement living expenses up 15%",
+  "当前假设": "Current assumptions",
+  "情景": "Scenario",
+  "退休时可动用": "Liquid assets at retirement",
+  "期末可动用": "End-of-plan liquid assets",
+  "结果": "Result",
+  "达到目标": "Targets met",
+  "未达目标": "Targets missed",
+  "规划期内没有工作收入。": "There is no employment income during the plan.",
+  "工资及奖金（已扣员工 CPF，未扣所得税）": "Salary and bonus after employee CPF and before income tax",
+  "加回：员工 CPF（工资与奖金）": "Add: Employee CPF on salary and bonus",
+  "＝ 税前工资及奖金": "= Gross salary and bonus",
+  "减：合资格员工 CPF": "Less: Qualifying employee CPF",
+  "减：合资格 SRS 供款": "Less: Qualifying SRS contributions",
+  "减：工作收入减免（Earned Income Relief）": "Less: Earned Income Relief",
+  "减：其他个人减免": "Less: Other personal reliefs",
+  "加回：超过 {0} 减免上限的金额": "Add back: Amount above the {0} relief cap",
+  "实际个人减免合计": "Total personal relief applied",
+  "个人减免合计（当前为非居民雇员模式）": "Total personal relief (non-resident employee)",
+  "＝ 估算工作应税收入": "= Estimated taxable employment income",
+  "估算全年工作收入税": "Estimated annual employment income tax",
+  "SRS 估算节税": "Estimated tax savings from SRS",
+  "从起算月预留的工作收入税": "Employment income tax set aside from the start month",
+  "起算年平均每工作月预留的所得税": "Average tax set aside per working month in the first year",
+  "工作收入项目": "Employment income calculation",
+  "{0} 年收入 · YA {1} · {2}": "{0} income · YA {1} · {2}",
+  "{0} 岁": "Age {0}",
+  "{0} 月初 · {1} 岁": "Start of {0} · Age {1}",
+  "{0} · 银行与 ETF {1} · SRS {2} · 合计 {3}": "{0} · Bank and ETFs {1} · SRS {2} · Total {3}",
+  "无法读取浏览器中的方案，可导入备份。": "The saved plan could not be loaded. You can import a backup.",
+  "文件超过 100 KB。": "The file exceeds 100 KB.",
+  "已导入方案。": "Plan imported. ",
+  "无法导入。": "Unable to import the plan. ",
+  "文件不是有效 JSON。": "The file is not valid JSON.",
+  "使用说明": "How to use the planner",
+  "填写收入、资产、退休年龄和预计生活费。": "Enter your income, assets, retirement age, and expected living expenses.",
+  "提交后，工具按月模拟收入、税款和资产变化，计算达到退休目标所需的最低月投入。": "Submit to project income, taxes, and assets month by month and find the minimum monthly contribution needed to meet your retirement goals.",
+  "查看每月可消费额、银行存款、ETF 投入、退休后的资产走势和压力测试。": "Review your monthly spending allowance, bank and ETF contributions, projected retirement assets, and stress tests.",
+  "金额口径": "Currency",
+  "金额输入、计算结果、税额、图表和导出文件统一使用新加坡元（SGD）。": "Inputs, results, taxes, charts, and exports all use Singapore dollars (SGD).",
+  "税务计算依据": "Tax calculation reference",
+  "项目": "Item",
+  "计算口径": "Method",
+  "官方网页": "Official source",
+  "工作收入税": "Employment income tax",
+  "按收入年份对应的课税年度估算。居民模式先扣适用减免，再按累进税率分段计税。": "The estimate applies the assessment year for the income period. In resident mode, applicable reliefs are deducted before progressive rates are applied.",
+  "SRS 供款及提款": "SRS contributions and withdrawals",
+  "模型按设定估算合资格供款减免和提款税。退休阶段可选择居民累进税或自填有效税率。": "The model estimates qualifying contribution relief and withdrawal tax. Choose resident progressive rates or enter an effective rate for retirement withdrawals.",
+  "SRS 提款": "SRS withdrawals",
+  "本工具使用内置税表。可通过上表链接核查官方规则。": "The planner uses built-in tax tables. Use the links above to check the official rules.",
+  "旧版人民币方案缺少有效汇率，无法换算成 SGD。": "The older CNY plan is missing a valid exchange rate and cannot be converted to SGD.",
+  "旧版人民币金额已按原方案汇率换算为 SGD。": "The older CNY amounts were converted to SGD at the rate saved in the plan.",
+  "55 岁": "Age 55",
+  "65 岁": "Age 65",
+  "CPF LIFE 月领估算（Standard Plan）": "Estimated monthly CPF LIFE payout (Standard Plan)",
+  "CPF Board 月领参考表": "CPF Board’s payout examples",
+  "余额超出公开示例区间，结果按相邻示例外推。": "The balance is outside the published range. The estimate extends the nearest part of the table.",
+  "已沿用旧版月领金额。填写 RA 余额即可用自动估算替代。": "The previous plan’s payout is retained. Enter an RA balance to replace it with the automatic estimate.",
+  "旧版 CPF LIFE 月领金额无效。": "The older plan contains an invalid CPF LIFE payout.",
+  "CPF LIFE 起领月金额": "CPF LIFE payout in the first month",
+  "{0} 岁起领": "Starts at age {0}",
+  "未来全额退休存款（FRS）年增长 %": "Assumed annual growth in the Full Retirement Sum (FRS) (%)",
+  "手动 RA 余额对应年龄": "Age for the manual RA balance",
+  "手动输入 RA 余额（填 0 时自动推算）": "Manual RA balance (0 to project automatically)",
+  "CPF 转入银行": "CPF transferred to bank",
+  "自动推算的 RA 余额": "Projected RA balance",
+  "55 岁 CPF 转入银行": "CPF transferred to bank at 55",
+  "用于估算月领的 RA：{0} · 预计 FRS：{1} · 55 岁转入银行：{2}": "RA used for the estimate: {0} · FRS: {1} · CPF transferred to bank at 55: {2}",
+  "月领使用手动 RA 余额；转入银行仍按 CPF 账户预测计算。": "The payout uses the manual RA balance. The bank transfer still comes from the CPF account projection.",
+  "起算时已满 55 岁，方案不补记过去可能发生的提款。": "The plan starts at age 55 or later, so it does not add any historical withdrawals.",
+  "CPF 余额与 55 岁提款": "CPF balances and the withdrawal at 55",
+  "工具按年龄分配 CPF 供款，现有 CPF 总余额也按年龄比例估算分账。55 岁先用 SA、再用 OA 拨足 FRS，剩余可提取金额一次转入银行。55 岁之后产生的 OA 余额留在 CPF。": "The planner allocates contributions by age and uses the same proportions to estimate the starting account split. At 55, SA savings and then OA savings fund the FRS. The remaining withdrawable cash goes to the bank once. Later OA savings stay in CPF.",
+  "已公布的 FRS 使用 CPF Board 金额，2027 年后的 FRS 按你设置的增幅预测。模型沿用输入的供款金额，未另算购房扣款、MediSave 上限、额外利息和额外提款。": "Published FRS amounts come from CPF Board. After 2027, the FRS follows your growth assumption. The model uses your contribution inputs and leaves out housing deductions, MediSave ceilings, extra interest and other withdrawals.",
+  "模型预测 · 起算时购买力": "Projected balance · purchasing power at plan start",
+  "你设定的最低余额 · 起算时购买力": "Your minimum target · purchasing power at plan start",
+  "悬浮金额查看简式，点击查看逐月计算。": "Hover over a cell for the short calculation or select it for the monthly breakdown.",
+  "逐月计算明细": "Monthly calculation",
+  "关闭": "Close",
+  "查看 {0} 的计算：{1}": "Show calculation for {0}: {1}",
+  "期初余额": "Opening balance",
+  "期末银行余额": "Closing bank balance",
+  "期末 ETF 市值": "Closing ETF value",
+  "期末 SRS 余额": "Closing SRS balance",
+  "月份": "Month",
+  "月末值": "Closing value",
+  "当月合计": "Monthly total",
+  "利息": "Interest",
+  "新增银行存款": "New bank deposits",
+  "日常退休现金流净变动": "Net retirement cash flow",
+  "一次性支出扣款": "One-off expense debits",
+  "退休时价格调整": "Price adjustment at retirement",
+  "投资收益": "Investment return",
+  "新增普通 ETF 投入": "New non-SRS ETF contributions",
+  "奖金投入 ETF": "Bonus invested in ETFs",
+  "SRS 提款扣款": "SRS withdrawal debit",
+  "扣除转入银行的金额": "Transfer out to bank",
+  "用于 CPF LIFE 的 RA 保费": "RA savings used for CPF LIFE",
+  "工资（扣员工 CPF 后）": "Salary after employee CPF",
+  "奖金（扣员工 CPF 后，按月平摊）": "Bonus after employee CPF, averaged monthly",
+  "CPF LIFE 收入": "CPF LIFE income",
+  "其他退休净收入": "Other net retirement income",
+  "工作所得税预留": "Employment tax set-aside",
+  "SRS 提款税": "SRS withdrawal tax",
+  "工作期可消费余额": "Available to spend while working",
+  "退休生活费预算": "Retirement living expense budget",
+  "一次性支出预算": "One-off expense budget",
+  "工资产生的 CPF 供款": "CPF contributions on salary",
+  "奖金产生的 CPF 供款": "CPF contributions on bonus",
+  "每月工作计划缺口": "Monthly working cash-flow shortfall",
+  "退休生活费提款缺口": "Retirement spending withdrawal shortfall",
+  "一次性支出提款缺口": "One-off expense withdrawal shortfall",
+  "银行月末余额 = 期初余额 + CPF 转入 + 利息 + 新增存款 + 退休现金流净变动 − 一次性支出扣款。利息按月初转入 CPF 后的银行余额计算。": "Closing bank balance = opening balance + CPF transfer + interest + new deposits + net retirement cash flow − one-off debits. Interest is calculated on the opening balance after any CPF transfer.",
+  "ETF 月末市值 = 期初市值 + 价格调整 + 投资收益 + 新增投入 + 奖金投入 + 退休现金流净变动 − 一次性支出扣款。": "Closing ETF value = opening value + price adjustment + returns + new contributions + bonus invested + net retirement cash flow − one-off debits.",
+  "SRS 月末余额 = 期初余额 + 投资收益 + 供款 − 毛提款。": "Closing SRS balance = opening balance + returns + contributions − gross withdrawals.",
+  "CPF 月末余额 = 期初余额 + 计息 + 供款 − 转入银行金额 − 用于 CPF LIFE 的 RA 保费。": "Closing CPF balance = opening balance + interest + contributions − bank transfer − RA savings used for CPF LIFE.",
+  "可动用资产 = 同月银行余额 + ETF 市值。期末值取本期间最后一个月。": "Liquid assets = bank balance + ETF value for the same month. The period-end figure uses the last month.",
+  "合计资产 = 同月银行余额 + ETF 市值 + SRS 余额。期末值取本期间最后一个月。": "Total assets = bank balance + ETF value + SRS balance for the same month. The period-end figure uses the last month.",
+  "现金收入 = 扣员工 CPF 后的工资和奖金 + CPF LIFE + 其他退休净收入。SRS 毛提款另列。": "Cash income = salary and bonus after employee CPF + CPF LIFE + other net retirement income. Gross SRS withdrawals are separate.",
+  "工作税按该日历年的工作月数分摊应预留税额。SRS 提款税按每月毛提款占全年毛提款的比例分摊。": "Employment tax set-asides are divided among working months in the calendar year. SRS withdrawal tax is allocated by each month’s share of annual gross withdrawals.",
+  "工作期消费 = 现金收入减去税款、SRS 和实际存款与 ETF 投入，最低为零。退休期消费为通胀调整后的生活费预算。": "Working-period spending = cash income less tax, SRS contributions, and actual bank and ETF contributions, with a minimum of zero. Retirement spending is the inflation-adjusted living expense budget.",
+  "按设定发生年龄安排一次性支出，并用相应阶段的通胀率调整。": "The one-off expense occurs at the specified age and is adjusted using the inflation rate for that phase.",
+  "新增存款与 ETF = 新增银行存款 + 普通 ETF 投入 + 奖金 ETF 投入。CPF 内部转入银行另列。": "New bank and ETF contributions = new bank deposits + regular ETF contributions + bonus invested in ETFs. CPF transfers to the bank are shown separately.",
+  "年度计划供款按工作月平摊，并受当年剩余供款额度限制。": "Planned annual SRS contributions are spread across working months and limited by the remaining annual allowance.",
+  "达到退休与免罚年龄条件后，按 SRS 余额和假设回报摊还 120 个月，月末提款。": "After retirement and the penalty-free age, SRS withdrawals amortize the balance over 120 months at the assumed return, paid at month-end.",
+  "CPF 供款合计包括工资及奖金对应的员工和雇主供款。": "Total CPF contributions include employee and employer contributions on salary and bonus.",
+  "满 55 岁时拨足 FRS 后，此情景将剩余可使用的 OA 金额一次转入银行。": "At age 55, after funding the FRS, this scenario transfers the eligible remaining OA balance to the bank in one payment.",
+  "每月工作缺口 = 计划的额外投入减去预留税款、SRS 和奖金投资后的现金，最低为零。表中为逐月相加。": "Monthly working shortfall = planned additional contributions less cash remaining after tax, SRS and bonus investment, with a minimum of zero. The figure sums the monthly shortfalls.",
+  "当月银行与 ETF 余额不足以支付退休生活费或一次性支出时，未支付的金额记为提款缺口。表中为逐月相加。": "A withdrawal shortfall is the unpaid portion of retirement spending or a one-off expense when bank and ETF balances cannot cover it. The figure sums the monthly shortfalls.",
+  "期间从第一笔模拟月份起，到该行最后一个月份止；退休或跨入新年时分行。": "The period runs from its first projected month through its last. A new row begins at retirement or in a new calendar year.",
+  "按该期间各月是否在退休前标为工作期或退休期。退休所在日历年可拆成两行。": "The phase depends on whether each month falls before or after retirement. The retirement year may be split into two rows.",
+  "月份数等于该期间实际包含的模拟月份数。": "The month count is the number of projected months in the period.",
+  "期末年龄 = 起算年龄 + 自起算以来的月份数 ÷ 12。": "Closing age = age at plan start + elapsed months ÷ 12.",
+  "计划新增投入": "Planned additional contributions",
+  "预留款后现金": "Cash after set-asides",
+  "扣除当月供款前的可用 SRS 额度": "SRS allowance before this month’s contribution",
+  "全年工资税 {0}，已预留 {1}，工作 {2} 个月；SRS 全年毛提款 {3}，对应提款税 {4}。": "Annual employment tax {0}, prior set-asides {1}, working months {2}. Annual gross SRS withdrawals {3}, withdrawal tax {4}.",
+  "假设年化回报 {0}%，有效月回报 {1}%。": "Assumed annual return {0}%, effective monthly return {1}%."
+};
+function t(label, ...args) {
+  const message = language === 'en' ? (english[label] ?? label) : label;
+  return message.replace(/\{(\d+)\}/g, (_, index) => args[Number(index)] ?? '');
+}
+
+function translatePage() {
+  document.documentElement.lang = language;
+  document.title = t('退休规划工作台');
+  for (const element of document.querySelectorAll('[data-i18n]')) {
+    element.textContent = t(element.dataset.i18n) + (element.dataset.money ? ' (' + currency + ')' : '');
+  }
+  for (const element of document.querySelectorAll('[data-i18n-aria]')) {
+    element.setAttribute('aria-label', t(element.dataset.i18nAria));
+  }
+  $('languageChinese').setAttribute('aria-pressed', String(language === 'zh-CN'));
+  $('languageEnglish').setAttribute('aria-pressed', String(language === 'en'));
+}
+
+function switchLanguage(nextLanguage) {
+  if (nextLanguage === language) return;
+  language = nextLanguage;
+  try { localStorage.setItem(languageKey, language); } catch {}
+  translatePage();
+  updateForm(readParams());
+  $('saveState').textContent = '';
+  if (latest) {
+    const point = $('points').value;
+    renderResults(latest.p);
+    $('points').value = point;
+    drawChart();
+  }
+}
+const $ = id => document.getElementById(id);
+const fields = groups.flatMap(([, group]) => group);
+const defaults = Object.fromEntries(fields.map(([id, , value]) => [id, value]));
+const storageKey = 'retirement-planner-public';
+const number = new Intl.NumberFormat('en-SG', {maximumFractionDigits: 0});
+const cents = new Intl.NumberFormat('en-SG', {maximumFractionDigits: 2});
+const moneyFields = new Set([
+  'spend', 'legacy', 'bank0', 'etf0', 'srs0', 'cpf0', 'salary', 'bonus', 'srs', 'extra',
+  'emp', 'employer', 'bonusEmp', 'bonusEr', 'relief', 'rebate', 'priorGross', 'priorCpf',
+  'priorSrs', 'priorTax', 'otherTax', 'raBalance', 'other'
+]);
+const currency = 'SGD';
+const money = (amount, precision = 0) => 'S$' + (precision ? cents : number).format(amount);
+const date = calendar => Math.floor(calendar / 12) + '-' + String(calendar % 12 + 1).padStart(2, '0');
+const metrics = items => items.map(([label, value, note = '']) =>
+  '<div class="metric"><span>' + label + '</span><strong>' + value + '</strong>' +
+  (note ? '<small>' + note + '</small>' : '') + '</div>').join('');
+function table(headers, rows) {
+  return '<table><thead><tr>' + headers.map(x => '<th scope="col">' + x + '</th>').join('') +
+    '</tr></thead><tbody>' + rows.map(row => '<tr>' + row.map((x, i) => i ?
+      '<td>' + x + '</td>' : '<th scope="row">' + x + '</th>').join('') + '</tr>').join('') + '</tbody></table>';
+}
+function buildInputs() {
+  for (const [title, group] of groups) {
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.dataset.i18n = title;
+    details.append(summary);
+    details.open = !$('inputs').firstElementChild;
+    const container = document.createElement('div');
+    container.className = 'fields';
+    for (const [id, label, value, limits, max] of group) {
+      const wrapper = document.createElement('label');
+      wrapper.htmlFor = id;
+      const caption = document.createElement('span');
+      caption.dataset.i18n = label;
+      if (moneyFields.has(id)) caption.dataset.money = 'true';
+      wrapper.append(caption);
+      let input;
+      if (Array.isArray(limits)) {
+        input = document.createElement('select');
+        for (const [key, name] of limits) {
+          const option = new Option(name, key);
+          option.dataset.i18n = name;
+          input.add(option);
+        }
+      } else {
+        input = document.createElement('input');
+        input.type = limits === 'month' ? 'month' : 'number';
+        if (input.type === 'number') {
+          input.min = limits;
+          input.max = max;
+          input.step = 'any';
+        }
+      }
+      input.id = id;
+      input.value = value;
+      wrapper.append(input);
+      container.append(wrapper);
+      if (id === 'raBalance') {
+        const preview = $('cpfLifePreview');
+        container.append(preview);
+        preview.hidden = false;
+      }
+    }
+    details.append(container);
+    $('inputs').append(details);
+  }
+}
+
+function validate(p) {
+  for (const [id, label, value, limits, max] of fields) {
+    const input = p[id];
+    if (typeof value === 'number' && (!Number.isFinite(input) || input < limits || input > max)) {
+      return [id, moneyFields.has(id) ?
+        t('{0}须在 {1} 至 {2} 之间。', t(label), money(limits, 2), money(max, 2)) :
+        t('{0}须在 {1} 至 {2} 之间。', t(label), limits, max)];
+    }
+    if (Array.isArray(limits) && !limits.some(([key]) => key === input)) return [id, t('{0}选项无效。', t(label))];
+  }
+  if (typeof p.start !== 'string' || !/^(?:19\d\d|20\d\d|21\d\d)-(?:0[1-9]|1[0-2])$/.test(p.start))
+    return ['start', t('起算月份须介于 1900-01 和 2199-12。')];
+  if (p.ret < p.age) return ['ret', t('退休年龄须等于或大于起算年龄。')];
+  if (p.end <= p.ret || timeline(p).life <= timeline(p).work) return ['end', t('退休日至规划终点须至少覆盖一个模拟月。')];
+  if (p.srs > srsLimit(p)) return ['srs', t('每年 SRS 供款超过所选身份的上限 {0}。', money(srsLimit(p), 2))];
+  if (p.bonusEmp > p.bonus) return ['bonusEmp', t('奖金的员工 CPF 不可超过奖金。')];
+  if (p.extra > 0 && (p.extraAge < p.age || ageMonths(p.extraAge, p.age) >= timeline(p).life)) {
+    return ['extraAge', t('一次性支出须发生在起算月至规划终点前的模拟月份。')];
+  }
+  if (!p.start.endsWith('-01')) {
+    if (p.priorSrs > srsLimit(p)) return ['priorSrs', t('已缴 SRS 超过所选身份的年度上限。')];
+    if (p.priorCpf > p.priorGross) return ['priorCpf', t('已发生的员工 CPF 不可超过已发生的税前收入。')];
+  }
+  return null;
+}
+let importedPension = 0;
+function readParams() {
+  const p = Object.fromEntries(fields.map(([id, , value]) =>
+    [id, typeof value === 'number' ? $(id).valueAsNumber : $(id).value]));
+  if (importedPension > 0) p.pension = importedPension;
+  return p;
+}
+function writeParams(p) {
+  importedPension = p.pension ?? 0;
+  for (const [id] of fields) $(id).value = p[id];
+}
+function isLegacyCny(payload) {
+  return [2, 3, 4].includes(payload.version) && payload.params?.currency === 'CNY';
+}
+function unpack(payload) {
+  if (!payload || ![2, 3, 4, 5, 6, 7, 8, 9].includes(payload.version) || !payload.params ||
+      typeof payload.params !== 'object' || Array.isArray(payload.params) ||
+      (payload.version >= 5 && payload.currency !== currency) ||
+      (payload.version < 5 && ![currency, 'CNY'].includes(payload.params.currency))) {
+    throw new Error(t('请选择由退休规划工具导出的方案 JSON。'));
+  }
+  const p = Object.fromEntries(fields.map(([id]) => [id, payload.params[id]]));
+  if (payload.version < 8) p.cpfLifeSex = defaults.cpfLifeSex;
+  if (payload.version < 7) p.frsGrowth = defaults.frsGrowth;
+  if (payload.version < 6) {
+    p.raBalanceAge = defaults.raBalanceAge;
+    p.raBalance = 0;
+  }
+  const previousPayout = payload.params.pension;
+  if (previousPayout !== undefined) {
+    if (!Number.isFinite(previousPayout) || previousPayout < 0 || previousPayout > 1000000) {
+      throw new Error(t('旧版 CPF LIFE 月领金额无效。'));
+    }
+    if (previousPayout > 0) p.pension = previousPayout;
+  }
+  if (isLegacyCny(payload)) {
+    const rate = payload.params.fx;
+    if (!Number.isFinite(rate) || rate < .01 || rate > 100) {
+      throw new Error(t('旧版人民币方案缺少有效汇率，无法换算成 SGD。'));
+    }
+    // Versions 2 and 3 used CNY only for retirement spending. Version 4 used it for all amounts.
+    const convertedFields = payload.version === 4 ? [...moneyFields, 'pension'] : ['spend'];
+    for (const id of convertedFields) {
+      if (typeof p[id] === 'number') p[id] = Number((p[id] / rate).toPrecision(14));
+    }
+  }
+  const issue = validate(p);
+  if (issue) throw new Error(issue[1]);
+  return p;
+}
+const packagePlan = p => JSON.stringify({version: 9, currency, params: p}, null, 2);
+function save(p) {
+  try {
+    localStorage.setItem(storageKey, packagePlan(p));
+    $('saveState').textContent = t('有效参数已保存在此浏览器。');
+  } catch {
+    $('saveState').textContent = t('浏览器无法保存参数，可用「导出方案」备份。');
+  }
+}
+function download(filename, type, content) {
+  const url = URL.createObjectURL(new Blob([content], {type}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+const csvHeaders = ['期间','阶段','月数','期末年龄','银行','ETF','SRS','CPF','可动用资产','合计（含 SRS）','现金收入','计提税款','消费','一次性支出','新增存款与 ETF','SRS 供款','SRS 毛提款','CPF 供款','CPF 转入银行','工作计划缺口','资产提款缺口'];
+const translatedCsvHeaders = () => csvHeaders.map((label, i) =>
+  t(label) + (i >= 4 ? ' (' + currency + ')' : ''));
+const rowKeys = ['bank','etf','srs','cpf','liquid','total','income','tax','spend','extra','save','srsIn','srsDraw','cpfIn','cpfTransfer','workGap','liquidGap'];
+function annualRows(rows, csv = false) {
+  return rows.map(r => [
+    t('{0} 至 {1}', date(r.from), date(r.from + r.months - 1)), t(r.phase), r.months, r.age.toFixed(2),
+    ...rowKeys.map(key => csv ? r[key].toFixed(2) : number.format(r[key]))
+  ]);
+}
+
+const auditFields = ['from', 'phase', 'months', 'age', ...rowKeys];
+// Each term refers to an actual monthly ledger entry rather than a re-simulation.
+const auditTerms = {
+  bank: {opening: true, terms: [
+    ['CPF 转入银行', 'cpfTransfer'], ['利息', 'bankInterest'], ['新增银行存款', 'bankIn'],
+    ['日常退休现金流净变动', 'bankRegular'], ['一次性支出扣款', 'bankExtra']
+  ]},
+  etf: {opening: true, terms: [
+    ['退休时价格调整', 'etfShock'], ['投资收益', 'etfReturn'], ['新增普通 ETF 投入', 'etfIn'],
+    ['奖金投入 ETF', 'bonusETF'], ['日常退休现金流净变动', 'etfRegular'], ['一次性支出扣款', 'etfExtra']
+  ]},
+  srs: {opening: true, terms: [['投资收益', 'srsReturn'], ['SRS 供款', 'srsIn'], ['SRS 提款扣款', 'srsOut']]},
+  cpf: {opening: true, terms: [
+    ['利息', 'cpfInterest'], ['CPF 供款', 'cpfIn'], ['扣除转入银行的金额', 'cpfOut'], ['用于 CPF LIFE 的 RA 保费', 'cpfPremium']
+  ]},
+  liquid: {closing: [['期末银行余额', 'bank'], ['期末 ETF 市值', 'etf']]},
+  total: {closing: [['期末银行余额', 'bank'], ['期末 ETF 市值', 'etf'], ['期末 SRS 余额', 'srs']]},
+  income: {terms: [
+    ['工资（扣员工 CPF 后）', 'salary'], ['奖金（扣员工 CPF 后，按月平摊）', 'bonus'],
+    ['CPF LIFE 收入', 'pension'], ['其他退休净收入', 'other']
+  ]},
+  tax: {terms: [['工作所得税预留', 'workTax'], ['SRS 提款税', 'srsTax']]},
+  spend: {terms: [['工作期可消费余额', 'workSpend'], ['退休生活费预算', 'retirementSpend']]},
+  extra: {terms: [['一次性支出预算', 'extra']]},
+  save: {terms: [['新增银行存款', 'bankIn'], ['新增普通 ETF 投入', 'etfIn'], ['奖金投入 ETF', 'bonusETF']]},
+  srsIn: {terms: [['SRS 供款', 'srsIn']]},
+  srsDraw: {terms: [['SRS 毛提款', 'srsDraw']]},
+  cpfIn: {terms: [['工资产生的 CPF 供款', 'wageCpf'], ['奖金产生的 CPF 供款', 'bonusCpf']]},
+  cpfTransfer: {terms: [['55 岁 CPF 转入银行', 'cpfTransfer']]},
+  workGap: {terms: [['每月工作计划缺口', 'workGap']]},
+  liquidGap: {terms: [['退休生活费提款缺口', 'regularGap'], ['一次性支出提款缺口', 'extraGap']]}
+};
+
+const auditFormula = {
+  bank: '银行月末余额 = 期初余额 + CPF 转入 + 利息 + 新增存款 + 退休现金流净变动 − 一次性支出扣款。利息按月初转入 CPF 后的银行余额计算。',
+  etf: 'ETF 月末市值 = 期初市值 + 价格调整 + 投资收益 + 新增投入 + 奖金投入 + 退休现金流净变动 − 一次性支出扣款。',
+  srs: 'SRS 月末余额 = 期初余额 + 投资收益 + 供款 − 毛提款。',
+  cpf: 'CPF 月末余额 = 期初余额 + 计息 + 供款 − 转入银行金额 − 用于 CPF LIFE 的 RA 保费。',
+  liquid: '可动用资产 = 同月银行余额 + ETF 市值。期末值取本期间最后一个月。',
+  total: '合计资产 = 同月银行余额 + ETF 市值 + SRS 余额。期末值取本期间最后一个月。',
+  income: '现金收入 = 扣员工 CPF 后的工资和奖金 + CPF LIFE + 其他退休净收入。SRS 毛提款另列。',
+  tax: '工作税按该日历年的工作月数分摊应预留税额。SRS 提款税按每月毛提款占全年毛提款的比例分摊。',
+  spend: '工作期消费 = 现金收入减去税款、SRS 和实际存款与 ETF 投入，最低为零。退休期消费为通胀调整后的生活费预算。',
+  extra: '按设定发生年龄安排一次性支出，并用相应阶段的通胀率调整。',
+  save: '新增存款与 ETF = 新增银行存款 + 普通 ETF 投入 + 奖金 ETF 投入。CPF 内部转入银行另列。',
+  srsIn: '年度计划供款按工作月平摊，并受当年剩余供款额度限制。',
+  srsDraw: '达到退休与免罚年龄条件后，按 SRS 余额和假设回报摊还 120 个月，月末提款。',
+  cpfIn: 'CPF 供款合计包括工资及奖金对应的员工和雇主供款。',
+  cpfTransfer: '满 55 岁时拨足 FRS 后，此情景将剩余可使用的 OA 金额一次转入银行。',
+  workGap: '每月工作缺口 = 计划的额外投入减去预留税款、SRS 和奖金投资后的现金，最低为零。表中为逐月相加。',
+  liquidGap: '当月银行与 ETF 余额不足以支付退休生活费或一次性支出时，未支付的金额记为提款缺口。表中为逐月相加。',
+  from: '期间从第一笔模拟月份起，到该行最后一个月份止；退休或跨入新年时分行。',
+  phase: '按该期间各月是否在退休前标为工作期或退休期。退休所在日历年可拆成两行。',
+  months: '月份数等于该期间实际包含的模拟月份数。',
+  age: '期末年龄 = 起算年龄 + 自起算以来的月份数 ÷ 12。'
+};
+const auditMoney = value => value < -.0049 ? '−' + money(-value, 2) : money(Math.abs(value), 2);
+const sumAudit = (months, key) => months.reduce((sum, month) => sum + month[key], 0);
+const usefulTerms = (row, terms) => terms.filter(([, key]) =>
+  Math.abs(sumAudit(row.ledger, key)) >= .005 || row.ledger.some(month => Math.abs(month[key]) >= .005));
+const attributeText = text => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+function auditTooltip(row, key, value) {
+  const spec = auditTerms[key];
+  if (!spec) return t(auditFormula[key]) + '\n' + value;
+  const lines = [];
+  if (spec.opening) lines.push(t('期初余额') + ' ' + auditMoney(row.ledger[0].opening[key]));
+  if (spec.closing) {
+    const closing = row.ledger.at(-1).closing;
+    for (const [label, account] of spec.closing) lines.push(t(label) + ' ' + auditMoney(closing[account]));
+  } else {
+    for (const [label, term] of usefulTerms(row, spec.terms)) {
+      lines.push(t(label) + ' ' + auditMoney(sumAudit(row.ledger, term)));
+    }
+  }
+  lines.push('= ' + auditMoney(row[key]));
+  return (lines.length > 1 ? lines.join('\n') + '\n' : '') + t(auditFormula[key]);
+}
+
+function annualAuditTable(rows) {
+  const values = annualRows(rows);
+  return table(translatedCsvHeaders(), rows.map((row, index) => auditFields.map((key, j) => {
+    const value = values[index][j];
+    const title = auditTooltip(row, key, value);
+    // Table content is built from model numbers and translated labels. Escape attribute delimiters.
+    return '<button type="button" class="audit-cell" data-row="' + index + '" data-audit="' + key +
+      '" title="' + attributeText(title) + '" aria-label="' + attributeText(t('查看 {0} 的计算：{1}', t(csvHeaders[j]), value)) +
+      '">' + value + '</button>';
+  })));
+}
+
+function auditMonthlyTable(row, key) {
+  const spec = auditTerms[key];
+  const monthLabel = t('月份');
+  if (!spec) {
+    const explanation = row.ledger.map((entry, i) => {
+      const value = {from: date(entry.calendar), phase: t(row.phase), months: i + 1, age: entry.closing.age.toFixed(4)}[key];
+      return [date(entry.calendar), value];
+    });
+    return table([monthLabel, t(csvHeaders[auditFields.indexOf(key)])], explanation);
+  }
+  if (spec.closing) {
+    return table([monthLabel, ...spec.closing.map(([label]) => t(label)), t('月末值')],
+      row.ledger.map(entry => [date(entry.calendar), ...spec.closing.map(([, account]) => auditMoney(entry.closing[account])),
+        auditMoney(entry.closing[key])]));
+  }
+  const working = row.phase === '工作';
+  const inputTerms = {
+    workGap: working ? [['计划新增投入', 'plannedSaving'], ['预留款后现金', 'effectiveAvailable']] : [],
+    spend: working ? [['现金收入', 'income'], ['计提税款', 'tax'], ['SRS 供款', 'srsIn'], ['新增存款与 ETF', 'save']] : [],
+    srsIn: working ? [['扣除当月供款前的可用 SRS 额度', 'srsRoom']] : []
+  };
+  const terms = [...(inputTerms[key] ?? []), ...usefulTerms(row, spec.terms)];
+  const hasOpening = spec.opening;
+  return table([monthLabel, ...(hasOpening ? [t('期初余额')] : []), ...terms.map(([label]) => t(label)),
+    t(hasOpening ? '月末值' : '当月合计')],
+  row.ledger.map(entry => [date(entry.calendar), ...(hasOpening ? [auditMoney(entry.opening[key])] : []),
+    ...terms.map(([, term]) => auditMoney(entry[term])), auditMoney(hasOpening ? entry.closing[key] : entry[key])]));
+}
+
+function showAnnualAudit(row, key) {
+  const j = auditFields.indexOf(key);
+  if (j < 0) return;
+  const dateLabel = t('{0} 至 {1}', date(row.from), date(row.from + row.months - 1));
+  const value = j >= 4 ? auditMoney(row[key]) : annualRows([row])[0][j];
+  $('auditTitle').textContent = t(csvHeaders[j]) + ' · ' + dateLabel;
+  $('auditResult').textContent = value;
+  $('auditFormula').textContent = t(auditFormula[key]);
+  const summary = auditTerms[key] ? auditTooltip(row, key, value).split('\n').slice(0, -2) : [];
+  const year = latest.plan.years.get(row.year);
+  const taxableNote = key === 'tax' ? t('全年工资税 {0}，已预留 {1}，工作 {2} 个月；SRS 全年毛提款 {3}，对应提款税 {4}。',
+    auditMoney(year.workTax), auditMoney(year.reserve), year.workMonths, auditMoney(year.draws), auditMoney(year.drawTax)) : '';
+  const assumedRate = {bank: latest.p.bankRate, etf: latest.p.etfRate, srs: latest.p.srsRate}[key];
+  const rateNote = assumedRate === undefined ? '' : t('假设年化回报 {0}%，有效月回报 {1}%。',
+    assumedRate, ((growth(assumedRate, 1) - 1) * 100).toFixed(4));
+  $('auditSummary').textContent = [...summary, taxableNote, rateNote].filter(Boolean).join('\n');
+  $('auditMonths').innerHTML = auditMonthlyTable(row, key);
+  $('annualAudit').showModal();
+}
+
+let latest = null;
+function summary(p, plan, result) {
+  const issues = [];
+  if (result.workGap > tolerance) issues.push(t('工作计划缺口 {0}', money(result.workGap)));
+  if (result.liquidGap > tolerance) issues.push(t('资产提款缺口 {0}', money(result.liquidGap)));
+  if (result.end.liquid < result.target - tolerance) issues.push(t('期末可动用资产低于目标'));
+  const first = result.firstGap === null ? '' : t(' 首次缺口在 {0}。', date(plan.start + result.firstGap));
+  $('status').classList.toggle('bad', !result.ok);
+  $('status').textContent = result.ok ? t('当前假设下，现金流和期末资产均达到目标。') : t('{0}。', issues.join(' · ')) + first;
+  const firstRetiredMonth = plan.months[plan.work];
+  $('metrics').innerHTML = metrics([
+    [t('退休时可动用资产'), money(result.retired.liquid), t('{0} · 银行与 ETF', date(plan.start + plan.work))],
+    [t('退休时 SRS'), money(result.retired.srs), plan.firstDraw < plan.life ? t('{0} 起模拟提款', date(plan.start + plan.firstDraw)) : t('规划期内未开始提款')],
+    [t('退休时 CPF 估算'), money(result.retired.cpf), t('退休月期初余额')],
+    ...(plan.cpfProjection.withdrawal > 0 && plan.cpfProjection.month55 < plan.life ?
+      [[t('55 岁 CPF 转入银行'), money(plan.cpfProjection.withdrawal),
+        date(plan.start + plan.cpfProjection.month55)]] : []),
+    ...(plan.cpfProjection.raAt65 > 0 ?
+      [[t('自动推算的 RA 余额'), money(plan.cpfProjection.raAt65), t('{0} 岁', Math.max(65, p.age))]] : []),
+    ...(plan.pensionMonthly > 0 ? [[t('CPF LIFE 起领月金额'), money(plan.pensionMonthly, 2),
+      t('{0} 岁起领', p.pensionAge)]] : []),
+    [t('退休首月生活费'), money(firstRetiredMonth.need), t('名义金额')],
+    [t('期末可动用资产'), money(result.realEnd), t('模型预测 · 起算时购买力')],
+    [t('期末可动用资产目标'), money(p.legacy), t('你设定的最低余额 · 起算时购买力')]
+  ]);
+}
+function execution(result, monthIndex) {
+  const monthly = result.workMonths[monthIndex];
+  $('workMonthControl').hidden = !monthly;
+  if (!monthly) {
+    $('actionDate').textContent = t('当前从退休阶段起算。');
+    $('execution').innerHTML = '';
+    return;
+  }
+  $('actionDate').textContent = result.ok ? t('按退休目标自动计算，奖金按月平均。') :
+    t('以下金额用于查看未达标情景，奖金按月平均。');
+  $('execution').innerHTML = metrics([
+    [t('可消费金额'), money(monthly.spend, 2)],
+    [t('存入银行'), money(monthly.bank, 2)],
+    [t('投入普通 ETF'), money(monthly.etf + monthly.bonusETF, 2),
+      monthly.bonusETF > 0 ? t('含奖金投资 {0}', money(monthly.bonusETF, 2)) : ''],
+    [t('SRS 预留'), money(monthly.srs, 2)],
+    [t('所得税预留'), money(monthly.tax, 2)]
+  ]);
+}
+function stress(p, baseline, contributions) {
+  const scenarios = [
+    [t('存款利率降 2 个百分点'), {...p, bankRate: p.bankRate - 2}],
+    [t('ETF 与 SRS 年回报降 2 个百分点'), {...p, etfRate: p.etfRate - 2, srsRate: p.srsRate - 2}],
+    [t('退休当月 ETF 下跌 25%'), p, {etfFactor: .75}],
+    [t('通胀升 1 个百分点'), {...p, workInfl: p.workInfl + 1, infl: p.infl + 1}],
+    [t('规划期延长 5 年'), {...p, end: p.end + 5}],
+    [t('退休生活费增加 15%'), {...p, spend: p.spend * 1.15}]
+  ];
+  const outcomes = [[t('当前假设'), baseline], ...scenarios.map(([label, params, scenario]) =>
+    [label, simulate(params, prepare(params, scenario), contributions, false)])];
+  $('stress').innerHTML = table([t('情景'), t('退休时可动用'), t('期末可动用'), t('资产提款缺口'), t('结果')],
+    outcomes.map(([label, r]) => [label, money(r.retired.liquid), money(r.realEnd), money(r.liquidGap), r.ok ? t('达到目标') : t('未达目标')]));
+}
+function taxSummary(p, plan) {
+  if (!plan.work) {
+    $('taxSummary').textContent = t('规划期内没有工作收入。');
+    return;
+  }
+  const year = plan.years.get(Math.floor(plan.start / 12));
+  const incomeRows = [
+    [t('工资及奖金（已扣员工 CPF，未扣所得税）'), year.gross - year.cpf],
+    [t('加回：员工 CPF（工资与奖金）'), year.cpf],
+    [t('＝ 税前工资及奖金'), year.gross]
+  ];
+  const deductionRows = p.workTaxMode === 'resident' ? [
+    [t('减：合资格员工 CPF'), year.cpf],
+    [t('减：合资格 SRS 供款'), year.srsRelief],
+    [t('减：工作收入减免（Earned Income Relief）'), year.earned],
+    ...(year.otherRelief > 0 ? [[t('减：其他个人减免'), year.otherRelief]] : []),
+    ...(year.reliefAboveCap > 0 ? [[t('加回：超过 {0} 减免上限的金额', money(80000)), year.reliefAboveCap]] : []),
+    [t('实际个人减免合计'), year.relief]
+  ] : [[t('个人减免合计（当前为非居民雇员模式）'), year.relief]];
+  const taxRows = [
+    [t('＝ 估算工作应税收入'), year.charge],
+    [t('估算全年工作收入税'), year.workTax],
+    [t('SRS 估算节税'), year.benefit],
+    [t('从起算月预留的工作收入税'), year.monthlyTax * year.workMonths],
+    [t('起算年平均每工作月预留的所得税'), year.monthlyTax]
+  ];
+  $('taxSummary').innerHTML = table([t('工作收入项目'), t('{0} 年收入 · YA {1} · {2}', year.year, year.year + 1, currency)],
+    [...incomeRows, ...deductionRows, ...taxRows].map(([label, value]) => [label, money(value, 2)]));
+}
+function drawChart() {
+  if (!latest || $('overview').hidden) return;
+  const {p, plan, result} = latest;
+  const series = [['total', '#186bbd'], ['srs', '#8b5b27'], ['liquid', '#276d5a']];
+  const real = $('display').value === 'real';
+  const scale = r => real ? growth(p.infl, r.m) : 1;
+  const canvas = $('chart');
+  const bounds = canvas.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) return;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(bounds.width * dpr);
+  canvas.height = Math.round(bounds.height * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const width = bounds.width;
+  const height = bounds.height;
+  const left = 58;
+  const right = width - 14;
+  const top = 23;
+  const bottom = height - 29;
+  const max = Math.max(1, ...result.points.map(r => r.total / scale(r)));
+  const x = m => left + m / plan.life * (right - left);
+  const y = value => bottom - value / max * (bottom - top);
+  const selected = result.points[Number($('points').value)];
+  function line(x1, y1, x2, y2, color) {
+    ctx.strokeStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#5e6168';
+  ctx.font = '12px system-ui';
+  const compact = new Intl.NumberFormat('en-SG', {notation: 'compact', maximumFractionDigits: 1});
+  for (let i = 0; i <= 4; i++) {
+    const value = max * i / 4;
+    line(left, y(value), right, y(value), '#dedee3');
+    ctx.textAlign = 'right';
+    ctx.fillText(compact.format(value), left - 6, y(value) + 4);
+  }
+  const ticks = width < 440 ? 3 : 5;
+  for (let i = 0; i <= ticks; i++) {
+    const month = plan.life * i / ticks;
+    ctx.textAlign = i === 0 ? 'left' : i === ticks ? 'right' : 'center';
+    ctx.fillText(t('{0} 岁', (p.age + month / 12).toFixed(1)), x(month), height - 8);
+  }
+  ctx.setLineDash([4, 4]);
+  line(x(plan.work), top, x(plan.work), bottom, '#8b5b27');
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#7b5122';
+  ctx.textAlign = x(plan.work) > right - 35 ? 'right' : 'left';
+  ctx.fillText(t('退休'), x(plan.work), top - 7);
+  for (const [key, color] of series) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    result.points.forEach((r, index) => {
+      const method = index === 0 ? 'moveTo' : 'lineTo';
+      ctx[method](x(r.m), y(r[key] / scale(r)));
+    });
+    ctx.stroke();
+  }
+  ctx.lineWidth = 1;
+  line(x(selected.m), top, x(selected.m), bottom, '#81858d');
+  const label = t('{0} 月初 · {1} 岁', date(plan.start + selected.m), selected.age.toFixed(2));
+  $('points').setAttribute('aria-valuetext', label);
+  $('pointDetail').textContent = t('{0} · 银行与 ETF {1} · SRS {2} · 合计 {3}', label,
+    money(selected.liquid / scale(selected)), money(selected.srs / scale(selected)), money(selected.total / scale(selected)));
+}
+function updateCpfLifePreview(p, projection) {
+  const estimate = projection.pensionMonthly;
+  $('cpfLifeAmount').textContent = money(estimate, 2);
+  $('cpfLifeBreakdown').textContent = t('用于估算月领的 RA：{0} · 预计 FRS：{1} · 55 岁转入银行：{2}',
+    money(p.raBalance || projection.raAt65), money(projection.frs), money(projection.withdrawal));
+  const override = p.raBalance > 0;
+  const female = p.cpfLifeSex === 'female';
+  const source = $('cpfLifeSource');
+  source.href = female ? "https://www.cpf.gov.sg/content/dam/web/member/retirement-income/documents/CPF_LIFE_Payout_Examples.pdf" :
+    'https://www.cpf.gov.sg/service/article/how-much-cpf-payouts-can-i-get-every-month';
+  source.dataset.i18n = female ? 'CPF Board 月领区间（PDF）' : 'CPF Board 月领参考表';
+  source.textContent = t(source.dataset.i18n);
+  const outside = override ? (p.raBalance < cpfLifeExamples[1][cpfLifeBalanceColumn(p)] ||
+    p.raBalance > cpfLifeExamples.at(-1)[cpfLifeBalanceColumn(p)]) :
+    projection.raAt65 > cpfLifeExamples.at(-1)[1] || (projection.raAt65 > 0 && projection.raAt65 < cpfLifeExamples[1][1]);
+  $('cpfLifeNote').textContent = cpfLifeUsesImportedPayout(p) ? t('已沿用旧版月领金额。填写 RA 余额即可用自动估算替代。') :
+    t(override ? '月领使用手动 RA 余额；转入银行仍按 CPF 账户预测计算。' : '月领使用自动推算的 RA 余额。') +
+      ' ' + t(female ? '女性估算以 CPF Board 的 2025 年 Standard Plan 月领区间为参考，用区间下限与上限之比调整男性示例，延迟领取沿用相同的调整比例。' : '男性按 CPF Board 的 2026 年 Standard Plan 示例估算。') +
+      (outside ? ' ' + t('余额超出公开示例区间，结果按相邻示例外推。') : '') +
+      (p.age >= 55 ? ' ' + t('起算时已满 55 岁，方案不补记过去可能发生的提款。') : '');
+}
+function updateForm(p, reportError = false) {
+  for (const id of ['priorGross','priorCpf','priorSrs','priorTax']) $(id).parentElement.hidden = p.start.endsWith('-01');
+  $('otherTax').parentElement.hidden = p.srsTaxMode !== 'resident' && p.workTaxMode !== 'resident';
+  $('srsTax').parentElement.hidden = p.srsTaxMode !== 'effective';
+  $('rebate').parentElement.hidden = p.workTaxMode !== 'resident';
+  $('workInfl').parentElement.hidden = !(p.extra > 0 && p.extraAge >= p.age &&
+    ageMonths(p.extraAge, p.age) < ageMonths(p.ret, p.age));
+  const issue = validate(p);
+  if (!issue) updateCpfLifePreview(p, prepare(p).cpfProjection);
+  else {
+    $('cpfLifeAmount').textContent = '—';
+    $('cpfLifeBreakdown').textContent = '';
+    $('cpfLifeNote').textContent = '';
+  }
+  $('export').disabled = Boolean(issue);
+  if (reportError || $('formError').textContent) {
+    for (const [id] of fields) $(id).setAttribute('aria-invalid', String(id === issue?.[0]));
+    $('formError').textContent = issue?.[1] ?? '';
+  }
+  return issue;
+}
+
+function showPage() {
+  const requested = location.hash.slice(1);
+  const page = requested === 'readme' || (requested === 'overview' && latest) ? requested : 'parameters';
+  for (const id of ['parameters', 'overview', 'readme']) $(id).hidden = page !== id;
+  for (const id of ['parameters', 'readme']) {
+    if (page === id) $(id + 'Nav').setAttribute('aria-current', 'page');
+    else $(id + 'Nav').removeAttribute('aria-current');
+  }
+  if (page === 'overview') drawChart();
+  if (requested) {
+    const title = {parameters: 'parameter-title', overview: 'overviewTitle', readme: 'readmeTitle'}[page];
+    $(title).focus({preventScroll: true});
+    window.scrollTo(0, 0);
+  }
+}
+
+function openPage(hash) {
+  if (location.hash !== hash) history.pushState(null, '', hash);
+  showPage();
+}
+
+const readmeInputGuide = {
+  "start": "填写用来对齐账户余额和工资的月份，例如 2027-01。资产用该月月初的数值。",
+  "age": "填起算月的实际年龄，可填小数。比如 29 岁 6 个月填 29.5。",
+  "ret": "填打算停止工作并开始靠退休资金生活的年龄，例如 60 岁。已退休可填起算年龄。",
+  "end": "填你希望资金至少撑到的年龄，例如 95 岁。必须晚于退休年龄。",
+  "spend": "填退休后平均每月的日常开支，例如 S$6,000。计划中的大额单次支出可另填。",
+  "basis": "如果 S$6,000 是按现在物价估的，选「今天购买力」。如果 S$6,000 就是退休第一月预计花的钱，选「退休首月金额」。",
+  "infl": "填用于退休预算的年通胀假设，例如填 2.5 代表每年 2.5%。",
+  "legacy": "填规划结束时希望留在银行和普通 ETF 的最低金额，以起算时购买力表示。例如想留相当于今天 S$100,000 的缓冲，就填 100,000。只要求支出撑到规划年龄，可以填 0。",
+  "bank0": "填起算月月初可用于规划的银行存款总额，例如活期和定期存款。",
+  "etf0": "填起算月月初普通投资账户里的 ETF 市值。SRS 和 CPF 内的持仓随各自账户余额填写。",
+  "srs0": "填起算月月初 SRS 账户的现金和投资市值合计。没开 SRS 或余额为零就填 0。",
+  "cpf0": "填同一天 CPF 各账户余额的合计，可参考 CPF 账单。工具会据此估算各分账。",
+  "bankRate": "填对银行存款的长期年化利率预期，例如 3 代表 3%。有多种存款时可以填你预计的综合利率。",
+  "etfRate": "填普通 ETF 的长期年化总回报假设，例如 5 代表 5%。如假设股息会再投资，可将股息计入回报。",
+  "srsRate": "按 SRS 账户内的现金和投资组合填写长期年化回报。若 SRS 以现金为主，直接采用普通 ETF 回报会高估余额。",
+  "salary": "填工资单上扣掉员工 CPF 后、扣个人所得税前的每月工资。例如税前月薪 S$6,500、员工 CPF S$1,300，这里填 S$5,200。",
+  "bonus": "填全年预计税前奖金总额，包含尚未扣掉的员工 CPF。例如年底奖金 S$12,000 就填 12,000。工具在工作现金流中按月平均。",
+  "raise": "填预计每年工资和奖金一起增长的百分比。计划维持目前金额时填 0。",
+  "workInfl": "只有设置了工作期间的一次性支出，这一栏才显示。例如计划几年后支付一笔装修费，可填预期的年涨幅。",
+  "saveGrowth": "填希望反推出来的每月银行存款和普通 ETF 投入每年增长多少。每月投入金额打算保持不变就填 0。",
+  "bonusPct": "填扣掉员工 CPF 后，愿意直接拿去买 ETF 的奖金比例。填 0 表示工具不会从奖金单独拨钱买 ETF。",
+  "mix": "填每月反推出来的新增投入中，打算给普通 ETF 的比例。例如填 60，每 S$1,000 新增投入中，S$600 买 ETF、S$400 存银行。奖金拨去买 ETF 的比例在上一栏单独设置。",
+  "srs": "填每个完整工作年打算供款的 SRS 金额，例如 S$6,000 相当于工具每月预留 S$500，再受该年剩余额度限制。",
+  "identity": "按你计划供款时的身份，选「公民 / PR」或「外国人」。",
+  "extra": "填目前预计的单次自付费用，例如装修、买车或一笔医疗开支。以起算时价格填写，没有就填 0。",
+  "extraAge": "填预计支付那笔费用时的年龄。比如预计 35 岁装修，就填 35。",
+  "workTaxMode": "按你的新加坡税务身份为工作收入选择居民或非居民模式。",
+  "emp": "填工资单上的每月员工 CPF 扣款。例：工资 S$6,500，实际扣 S$1,300，这里填 S$1,300。",
+  "employer": "填雇主每月另外缴入你 CPF 的金额，可查工资单或 CPF 供款记录。",
+  "bonusEmp": "填全年奖金里实际由员工承担的 CPF 合计。看年度工资单或奖金发放记录。",
+  "bonusEr": "填雇主为全年奖金额外缴的 CPF 合计。若奖金没有雇主 CPF 供款，填 0。",
+  "cpfGrowth": "填预计员工和雇主的 CPF 供款金额每年增长多少。预计供款不变时填 0。工资涨幅另填，工具不会用工资自动重算实际 CPF 供款。",
+  "relief": "填你符合资格的其他年度税务减免，例如符合资格的家庭减免。工具已单独处理员工 CPF、SRS 和工作收入减免，其他减免金额应与这三项分开。",
+  "rebate": "填起算日历年适用的居民所得税回扣金额，单位 SGD。不确定有适用回扣时可填 0。",
+  "priorGross": "只在非 1 月起算时显示。比如 7 月起算，填写同年 1–6 月的税前工资及奖金合计。",
+  "priorCpf": "只在非 1 月起算时显示。填写同年起算月之前已扣、符合减免资格的员工 CPF 金额。",
+  "priorSrs": "只在非 1 月起算时显示。填写同年起算月之前已缴入 SRS 的金额，可查供款记录。",
+  "priorTax": "只在非 1 月起算时显示。比如 7 月起算，填写你已为同年工作收入预留的所得税。以后月份只预留剩余部分。",
+  "srsAge": "查你首次向 SRS 供款时适用的免罚提款年龄，填在这里。比如你 60 岁退休、免罚年龄是 63 岁，工具从 63 岁开始提款。",
+  "srsTaxMode": "想按新加坡税务居民的税阶估算，选「新加坡居民累进税」。想直接假设每笔毛提款承担一个固定比例的税，选「自填全额有效税率」。",
+  "srsTax": "只有选择「自填全额有效税率」时才显示。例如填 5，代表每 S$1,000 的适用提款预留 S$50 税。",
+  "otherTax": "填退休期其他新加坡应税收入的全年金额，用来估计 SRS 提款可能落入的税阶等税务影响。例如有每年 S$12,000 的应税收入，就填 12,000。实际可花的税后收入请填「其他退休月净收入」。",
+  "cpfLifeSex": "选择实际领取人对应的男性或女性估算口径。两种选择都按 Standard Plan 估算。",
+  "pensionAge": "填写你计划开始领 CPF LIFE 的年龄，可选 65 至 70 岁。例如打算延迟到 67 岁，就填 67。",
+  "frsGrowth": "填写你对未来 FRS 每年增长的假设。用于估计你 55 岁那年的 FRS，并影响估算的 RA 留存额和 55 岁提款。",
+  "raBalanceAge": "如果提供手动 RA 金额，选出这个金额对应的是 55 岁还是 65 岁。金额填 0 时，工具会选用自己的预测。",
+  "raBalance": "有自己的 RA 预测时可填该金额，并选对应年龄。想让工具从 CPF 余额和供款自动估算，通常填 0。",
+  "other": "填退休第一月预计实收的其他经常性收入，例如扣税后的租金、年金或兼职收入。CPF LIFE 和 SRS 提款由其他项目处理。",
+  "otherGrowth": "填上述其他退休净收入每年的增长百分比。收入预计一直一样，或者没有其他退休收入，就填 0。"
+};
+
+function buildInputGuide() {
+  for (const [title, group] of groups) {
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.dataset.i18n = title;
+    const descriptions = document.createElement('dl');
+
+    for (const [id, label] of group) {
+      const row = document.createElement('div');
+      const term = document.createElement('dt');
+      term.dataset.i18n = label;
+      if (moneyFields.has(id)) term.dataset.money = 'true';
+      const description = document.createElement('dd');
+      description.dataset.i18n = readmeInputGuide[id];
+      row.append(term, description);
+      descriptions.append(row);
+    }
+    details.append(summary, descriptions);
+    $('inputGuide').append(details);
+  }
+}
+
+const parameterDescriptions = {
+  "start": "决定模拟的第一个月份，也决定首个收入与计税日历年。",
+  "age": "输入起算年龄。每经过一月增加 1/12 岁；年龄事件在首个达到门槛的模拟月份发生。",
+  "ret": "工作月数 = 向上取整〔（退休年龄 − 起算年龄）× 12〕；从退休月开始改用退休支出。",
+  "end": "规划月数 = 向上取整〔（规划至年龄 − 起算年龄）× 12〕；取最后一个模拟月结束后的资产。",
+  "spend": "输入基础退休生活费。每月乘以按所选金额口径累计的通胀系数。",
+  "basis": "选今天购买力时从起算月开始计通胀；选退休首月金额时，退休首月系数为 1，之后再计通胀。",
+  "infl": "用于退休支出、退休期一次性支出，以及把规划终点金额换回起算时购买力。",
+  "legacy": "你设定的最低期末余额。先按规划年数累积通胀，再和期末银行及 ETF 的名义余额比较。",
+  "bank0": "指定起算月发生任何利息、投入、CPF 转入及支出前的银行余额。",
+  "etf0": "指定起算月发生任何收益、投入及提款前的普通 ETF 市值。",
+  "srs0": "指定起算月发生任何收益、供款及提款前的 SRS 余额。",
+  "cpf0": "模型按起算年龄对应的供款比例估算 OA、SA／RA 和 MediSave 期初分账，比例并非实测余额。",
+  "bankRate": "换成有效月利率。若当月有 CPF 转入，先加到月初余额，再计息。",
+  "etfRate": "换成有效月回报，先作用于月初 ETF 市值，再记月度投入和支出。",
+  "srsRate": "换成有效月回报，并用同一回报率估算开始提款时的 120 个月摊还额。",
+  "salary": "填写已扣员工 CPF、未扣所得税的工资。算现金收入直接使用，算税前收入时加回员工 CPF。",
+  "bonus": "年奖金除以 12 分到工作月；工作现金流只计入扣除奖金员工 CPF 后的金额。",
+  "raise": "从起算月起每满 12 个月，工资与年奖金乘上一次相同的增长系数。",
+  "workInfl": "仅用于发生在工作期的一次性支出，从起算月累积至支出月。",
+  "saveGrowth": "起算月反推的额外存款和普通 ETF 投入，每满 12 个月按此涨幅调整。",
+  "bonusPct": "扣员工 CPF 后的月均奖金 × 此比例，作为额外的奖金 ETF 投入。",
+  "mix": "反推的月度新增投入总额 × 此比例，四舍五入至分后投入 ETF；剩余存入银行。",
+  "srs": "计划年供款 ÷ 12 为工作月上限，同时不能超过该日历年剩余的 SRS 额度。",
+  "identity": "决定模型使用的 SRS 年度供款额度。",
+  "extra": "以起算时购买力输入，到发生月份按工作或退休通胀折算，从银行和 ETF 按余额比例支付。",
+  "extraAge": "在首个达到此年龄的月份记入一次性支出；支出金额为 0 时此年龄不影响结果。",
+  "workTaxMode": "居民模式使用内置累进税及适用减免。非居民模式取毛收入 × 15% 和无个人减免的居民累进税计算值两者之高。",
+  "emp": "加回至工资以还原税前收入，同时计入 CPF 供款。居民情景也把它计入合资格 CPF 减免。",
+  "employer": "与员工供款一起进入 CPF 账户预测；工资现金流和员工 CPF 减免不包含这部分。",
+  "bonusEmp": "年额 ÷ 12 计入工作月，最高不超过该月税前奖金，并减少奖金现金流。",
+  "bonusEr": "年额 ÷ 12 计入工作月，增加 CPF 供款。",
+  "cpfGrowth": "四项员工与雇主 CPF 供款，每满 12 个月按此增长；工具沿用你输入的供款金额。",
+  "relief": "有工作毛收入的居民计算，和其他个人减免合并，个人减免合计最高 S$80,000。",
+  "rebate": "只有起算日历年的居民工作所得税会按此抵扣，抵扣后税额最低为零。",
+  "priorGross": "非 1 月起算时，加入该年税前工资和奖金，影响该年计税。",
+  "priorCpf": "非 1 月起算时，加入该年已发生的员工 CPF 减免；已计入账户的存款由期初余额单独输入。",
+  "priorSrs": "非 1 月起算时，计入已用的年度 SRS 额度及可能适用的减免；期初 SRS 余额另填。",
+  "priorTax": "非 1 月起算时，从该年预计工资税扣除，再把剩余金额分给本年模拟的工作月。",
+  "srsAge": "最早提款时间取退休月份和达到设定免罚年龄月份两者中较晚的一个。",
+  "srsTaxMode": "居民模式对合资格提款额的 50% 计算新增所得税；自填模式按有效税率估算。",
+  "srsTax": "只有自填有效税率模式才会用到。按扣除同年供款抵销后的毛提款乘以百分比。",
+  "otherTax": "按每年退休月数 ÷ 12 折算，在居民税计算中作为其他应税收入。",
+  "cpfLifeSex": "用于选择 Standard Plan 月领估算方式，只影响月领和使用月领的现金流结果。",
+  "pensionAge": "在首个达到该年龄的月份开始计 CPF LIFE，已开始领取的计划从起算月计入。",
+  "frsGrowth": "55 岁年份在 2027 年之后时，用 S$228,200 ×（1 + 增幅）^(满 55 岁年份 − 2027)。",
+  "raBalanceAge": "只在手动 RA 余额大于零时使用。根据所选年龄使用 CPF LIFE 示例表对应的 RA 列。",
+  "raBalance": "正数覆盖自动 RA 的月领估算，55 岁转入银行仍根据账户预测。为 0 时使用自动 RA 或旧版保留的月领。",
+  "other": "输入退休第一个月的其他净收入；从退休月计入，与 CPF LIFE 和 SRS 提款分列。",
+  "otherGrowth": "其他退休净收入从退休首月按有效月增长率累积。"
+};
+
+function renderParameterNotes(p, plan, result, contributions, diagnostic) {
+  const cash = amount => money(amount, 2);
+  const factor = new Intl.NumberFormat('en-SG', {maximumFractionDigits: 8});
+  const f = value => factor.format(value);
+  const rows = [];
+  const add = (label, value, explanation, ...args) => rows.push([t(label), value, t(explanation, ...args)]);
+  const inflation = growth(p.infl, plan.life);
+  const firstRetirement = plan.months[plan.work];
+  const retirementFactor = p.basis === 'today' ? growth(p.infl, plan.work) : 1;
+  add('模拟期间', date(plan.start) + ' → ' + date(plan.start + plan.life - 1),
+    '共 {0} 个月，前 {1} 个月工作，从 {2} 起退休。', plan.life, plan.work, date(firstRetirement.calendar));
+  add('退休首月生活费', cash(firstRetirement.need), '{0} × 退休首月通胀系数 {1}。', cash(p.spend), f(retirementFactor));
+  add('退休时及期末可动用资产', cash(result.retired.liquid) + ' → ' + cash(result.end.liquid),
+    '退休时 = 银行 {0} + ETF {1}。期末 = 银行 {2} + ETF {3}。SRS 和 CPF 余额分开记录，其已进入银行的款项会反映在银行余额中。',
+    cash(result.retired.bank), cash(result.retired.etf), cash(result.end.bank), cash(result.end.etf));
+  add('期末可动用资产目标（起算时购买力）', cash(p.legacy),
+    '你设定的目标 {0} × 全期通胀系数 {1} = 期末名义目标 {2}。实际期末余额 {3} ÷ 同一系数 = {4}（起算时购买力）。',
+    cash(p.legacy), f(inflation), cash(result.target), cash(result.end.liquid), cash(result.realEnd));
+
+  const firstWork = result.workMonths[0];
+  if (firstWork) {
+    const flow = plan.months[0];
+    const year = plan.years.get(flow.year);
+    const total = contributions[0] + contributions[1];
+    add('起算月反推投入', cash(total),
+      '按整新元搜索同时满足资金缺口与期末目标的最低可负担投入。ETF = {0} × {1}%，四舍五入至分，得 {2}；银行 = {0} − {2} = {3}。{4}',
+      cash(total), p.mix, cash(contributions[1]), cash(contributions[0]), diagnostic ? t(diagnostic) : '');
+    add('首个工作月可消费额', cash(firstWork.spend),
+      '工资 {0} + 扣员工 CPF 后的月均奖金 {1} + CPF LIFE {2} − 税预留 {3} − SRS {4} − 银行投入 {5} − 普通 ETF 投入 {6} − 奖金 ETF 投入 {7}，最低为零。',
+      cash(flow.salary), cash(flow.bonus), cash(flow.pension), cash(firstWork.tax), cash(firstWork.srs),
+      cash(firstWork.bank), cash(firstWork.etf), cash(firstWork.bonusETF));
+    add('首个工作月预留税', cash(firstWork.tax),
+      '{0} 年毛收入 {1} − 已应用减免 {2} = 应税基数 {3}（最低为零）。本年工资税 {4} 扣除已预留 {5}（最低为零），再除以本年剩余的 {6} 个模拟工作月。',
+      year.year, cash(year.gross), cash(year.relief), cash(year.charge), cash(year.workTax), cash(year.reserve), year.workMonths);
+    add('首个工作月 CPF 及奖金', cash(flow.cpf),
+      'CPF 供款 = 工资供款 {0} + 奖金供款 {1}。现金奖金 = 税前月均奖金 {2} − 员工奖金 CPF {3}；奖金 ETF 投入 = 现金奖金 {4} × {5}% = {6}。',
+      cash(flow.wageCpf), cash(flow.bonusCpf), cash(p.bonus / 12),
+      cash(Math.min(p.bonus / 12, p.bonusEmp / 12)), cash(flow.bonus), p.bonusPct, cash(flow.bonusETF));
+  }
+  add('资金缺口与达标', t(result.ok ? '达到目标' : '未达到目标'),
+    '全期工作现金流缺口 {0}，可动用资产资金缺口 {1}。两项各不超过 S$0.005，且期末实际名义余额达到名义目标（容差 S$0.005），才判为达标。',
+    cash(result.workGap), cash(result.liquidGap));
+
+  const srsStart = plan.srsWithdrawal;
+  if (srsStart) {
+    const r = Math.expm1(Math.log1p(fraction(p.srsRate)) / 12);
+    add('SRS 预计提款', date(plan.start + plan.firstDraw) + ' · ' + cash(srsStart.payment),
+      '开始提款月的期初余额 {0}，月回报率 {1}%。按余额 × 月回报率 ÷〔1 − (1 + 月回报率)^−120〕摊还；零利率用余额 ÷ 120。实际提款受余额限制，第 120 月取余款。',
+      cash(srsStart.opening), f(r * 100));
+    const firstDraw = plan.months[plan.firstDraw];
+    const year = plan.years.get(firstDraw.year);
+    const taxableDraws = Math.max(0, year.draws - year.srsIn);
+    const taxBase = p.otherTax * year.retirementMonths / 12 +
+      (p.workTaxMode === 'resident' ? year.charge : 0);
+    add('首次 SRS 提款所在年税额', cash(year.drawTax),
+      p.srsTaxMode === 'resident'
+        ? '{0} 年抵销后提款 {1} 的一半并入居民计税基数 {2}，计算增加的税。按每月提款占全年提款的比例分配。'
+        : '{0} 年抵销后提款 {1} × 自填有效税率 {2}%。按每月提款占全年提款的比例分配。',
+      year.year, cash(taxableDraws), p.srsTaxMode === 'resident' ? cash(taxBase) : p.srsTax);
+  } else {
+    add('SRS 预计提款', t('规划期内未开始'), '当前规划的首个可提款月份为 {0}。', date(plan.start + plan.firstDraw));
+  }
+
+  const {frs, frsYear, raAt65, withdrawal, openingCpf, at55, payout, interestTo65, contributionsTo65} = plan.cpfProjection;
+  add('CPF 期初分账（估算）', cash(p.cpf0),
+    '按起算年龄对应的供款分配比例估算 OA {0}、SA {1}、RA {2}、MediSave {3}。OA 按年化 {4}%，SA、RA 与 MediSave 按年化 {5}%，分别折为有效月利率。每月先计利息再记供款。',
+    cash(openingCpf.oa), cash(openingCpf.sa), cash(openingCpf.ra), cash(openingCpf.ma),
+    cpfInterestRates.oa, cpfInterestRates.saRaMedisave);
+  add('55 岁对应全额退休存款（FRS）', cash(frs),
+    frsYear > 2027 ? '{0} 年情景值 = S$228,200 × (1 + {1}%)^{2}。' : '按模型的 {0} 年内置 FRS 表取值。',
+    frsYear, p.frsGrowth, frsYear - 2027);
+  if (at55 && at55.month < plan.life) {
+    add('55 岁 CPF 转入银行（情景）', cash(withdrawal),
+      '{0} 月初 OA {1} + SA {2}；RA 留存两者合计与 FRS {3} 中的较小值 {4}，余额 {5} 转入银行并在当月计息。MediSave 未参与。',
+      date(plan.start + at55.month), cash(at55.oa), cash(at55.sa), cash(frs), cash(at55.ra), cash(withdrawal));
+  } else {
+    add('55 岁 CPF 转入银行（情景）', cash(0),
+      '55 岁转入事件不在本规划期内，因此现金流未计入这笔转款。');
+  }
+  add('65 岁 RA（模型分账）', cash(raAt65),
+    'RA 起始额 {0}（55 岁留存或起算时已有的 RA）+ 累积利息 {1} + 后续记入 RA 的供款 {2}。若起算年龄已达 65 岁，此值取起算月 RA。',
+    cash(at55?.ra ?? openingCpf.ra), cash(interestTo65), cash(contributionsTo65));
+  if (payout.kind === 'table') {
+    const {balance, column, low, high, balanceShare, at65, at70, ageShare, maleAt65, maleAt70, female} = payout;
+    const adjustment = female ? ' ' + t('同一 RA 余额下，男性估算在 65／70 岁分别为 {0}／{1}。女性估算将两者乘以 {2}。该比例在 RA {3}（{4} ÷ {5}）与 {6}（{7} ÷ {8}）之间插值，区间外沿用最接近一档的比例。',
+      cash(maleAt65), cash(maleAt70), f(female.ratio),
+      cash(female.low[column]), cash(female.low[2]), cash(female.low[3]),
+      cash(female.high[column]), cash(female.high[2]), cash(female.high[3])) : '';
+    add('CPF LIFE 首月月领（Standard Plan）', cash(payout.monthly) + ' · ' + t(female ? '女性' : '男性'),
+      '用 {0} 岁 RA {1}，参照两档示例余额 {2} 与 {3}，权重 =（{1} − {2}）÷（{3} − {2}）= {4}。对应 65／70 岁月领分别为 {5}／{6}；按开始年龄 {7} 岁计算 {5} +（{6} − {5}）× {8} 后四舍五入至整新元。{9}',
+      column === 0 ? 55 : 65, cash(balance), cash(low[column]), cash(high[column]), f(balanceShare),
+      cash(at65), cash(at70), p.pensionAge, f(ageShare),
+      t(p.raBalance > 0 ? '月领估算采用手动 RA。' : '月领估算采用模型 RA。') + ' ' +
+      t('男性较低档的 65／70 岁示例月领为 {0}／{1}，较高档为 {2}／{3}。{4}',
+        cash(low[2]), cash(low[3]), cash(high[2]), cash(high[3]),
+        balanceShare > 1 ? t('当前 RA 高于示例范围，使用最高两档向上外推。') : '') + adjustment);
+  } else {
+    add('CPF LIFE 首月月领（Standard Plan）', cash(payout.monthly),
+      payout.kind === 'legacy' ? '此方案沿用旧版导入的月领金额。' : '用于估算月领的 RA 为零，因此月领为零。');
+  }
+  const premium = plan.months.find(flow => flow.cpfPremium > 0);
+  add('规划期内 CPF LIFE 保费', cash(premium?.cpfPremium ?? 0),
+    premium ? '模型在 {0} 将当月 RA 移出 CPF 余额，计为 CPF LIFE 保费。' : '本规划期没有记入新的 CPF LIFE 保费。',
+    premium ? date(premium.calendar) : '');
+  add('有效月回报率', t('年化转月度'),
+    '有效月回报 = (1 + 年化率)^(1/12) − 1。银行 {0}%，普通 ETF {1}%，SRS {2}%，CPF OA {3}%，其他 CPF 分账 {4}%。',
+    ...[p.bankRate, p.etfRate, p.srsRate, cpfInterestRates.oa, cpfInterestRates.saRaMedisave].map(rate => f((growth(rate, 1) - 1) * 100)));
+
+  const table = (labels, entries) => '<table><thead><tr>' +
+    labels.map(label => '<th scope="col">' + t(label) + '</th>').join('') +
+    '</tr></thead><tbody>' + entries.map(([label, value, description]) =>
+      '<tr><th scope="row">' + label + '</th><td>' + value + '</td><td>' + description + '</td></tr>'
+    ).join('') + '</tbody></table>';
+  const inputGroups = groups.map(([group, inputs]) => '<details><summary>' + t(group) + '</summary>' +
+    table(['参数', '本次提交', '如何使用'], inputs.map(([id, label, , limits]) => {
+      const value = p[id];
+      const displayed = Array.isArray(limits) ? t(limits.find(([key]) => key === value)[1]) :
+        moneyFields.has(id) ? cash(value) : label.includes('%') ? f(value) + '%' :
+          typeof value === 'number' ? f(value) : value;
+      return [t(label), displayed, t(parameterDescriptions[id])];
+    })) + '</details>').join('');
+  $('parameterNotes').innerHTML = '<h3>' + t('本次推算') + '</h3>' +
+    table(['项目', '本次结果', '计算过程'], rows) +
+    '<p class="note muted">' + t('CPF 情景使用输入的供款与估算分账。未来 FRS 按假设增长。模型未扣未来 OA 住房支出，也未逐笔模拟 MediSave 封顶、额外利息或领取资格。') +
+    (payout.kind === 'table' ? ' ' + t(payout.female ? '女性估算以 CPF Board 的 2025 年 Standard Plan 月领区间为参考，用区间下限与上限之比调整男性示例，延迟领取沿用相同的调整比例。' : '男性按 CPF Board 的 2026 年 Standard Plan 示例估算。') : '') +
+    ' ' + t('公式中的金额最多显示两位小数，计算时使用原始精度。') + '</p>' +
+    '<p class="note muted">' + t('模型将上述 CPF 年利率用于整个规划期。CPF Board 已公布 SA、RA 与 MediSave 的 4% 利率下限至 2027 年底。') +
+    ' <a href="https://www.cpf.gov.sg/member/infohub/news/news-releases/government-extends-4-per-cent-interest-rate-floor-on-special-medisave-and-retirement-account-monies-until-31-december-2027">' + t('CPF Board 利率公告') + '</a></p>' +
+    '<h3>' + t('输入参数与用途') + '</h3>' + inputGroups;
+}
+
+function renderResults(p) {
+  const plan = prepare(p);
+  const {contributions, diagnostic} = solve(p, plan);
+  const result = simulate(p, plan, contributions);
+  const monthSelect = $('workMonth');
+  const previousMonth = monthSelect.value;
+  monthSelect.replaceChildren(...result.workMonths.map(month => new Option(date(month.calendar), month.calendar)));
+  const selected = result.workMonths.findIndex(month => String(month.calendar) === previousMonth);
+  monthSelect.selectedIndex = Math.max(0, selected);
+  latest = {p, plan, result};
+  summary(p, plan, result);
+  if (diagnostic) $('status').textContent = t(diagnostic) + ' ' + $('status').textContent;
+  execution(result, monthSelect.selectedIndex);
+  stress(p, result, contributions);
+  taxSummary(p, plan);
+  renderParameterNotes(p, plan, result, contributions, diagnostic);
+  $('chartUnit').textContent = currency;
+  $('annual').innerHTML = annualAuditTable(result.rows);
+  $('points').max = result.points.length - 1;
+  $('points').value = plan.work + 1;
+  drawChart();
+}
+buildInputs();
+buildInputGuide();
+try {
+  const previous = localStorage.getItem(storageKey);
+  if (previous) {
+    const payload = JSON.parse(previous);
+    writeParams(unpack(payload));
+    if (isLegacyCny(payload)) $('saveState').textContent = t('旧版人民币金额已按原方案汇率换算为 SGD。');
+  }
+} catch {
+  $('saveState').textContent = t('无法读取浏览器中的方案，可导入备份。');
+}
+$('inputs').addEventListener('input', event => {
+  if (['raBalance', 'raBalanceAge', 'pensionAge', 'frsGrowth', 'cpfLifeSex'].includes(event?.target?.id)) importedPension = 0;
+  latest = null;
+  updateForm(readParams());
+});
+$('parameterForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const p = readParams();
+  const issue = updateForm(p, true);
+  if (issue) {
+    const input = $(issue[0]);
+    input.closest('details').open = true;
+    input.focus();
+    return;
+  }
+  renderResults(p);
+  save(p);
+  openPage('#overview');
+});
+for (const link of document.querySelectorAll('[data-page-link]')) {
+  link.addEventListener('click', event => {
+    if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    openPage(link.hash);
+  });
+}
+window.addEventListener('hashchange', showPage);
+$('points').addEventListener('input', drawChart);
+$('display').addEventListener('change', drawChart);
+window.addEventListener('resize', drawChart);
+$('workMonth').addEventListener('change', () => {
+  if (latest) execution(latest.result, $('workMonth').selectedIndex);
+});
+$('export').addEventListener('click', () => {
+  const p = readParams();
+  if (!updateForm(p, true)) download('retirement_plan.json', 'application/json', packagePlan(p));
+});
+$('annual').addEventListener('click', event => {
+  const cell = event.target.closest('button[data-audit]');
+  const row = cell && latest?.result.rows[Number(cell.dataset.row)];
+  if (row) showAnnualAudit(row, cell.dataset.audit);
+});
+$('csv').addEventListener('click', () => {
+  if (latest) download('retirement_projection.csv', 'text/csv;charset=utf-8', '\ufeff' +
+    [translatedCsvHeaders(), ...annualRows(latest.result.rows, true)].map(row => row.join(',')).join('\r\n'));
+});
+$('import').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', async () => {
+  const [file] = $('file').files;
+  if (!file) return;
+  try {
+    if (file.size > 100000) throw new Error(t('文件超过 100 KB。'));
+    const payload = JSON.parse(await file.text());
+    const p = unpack(payload);
+    writeParams(p);
+    latest = null;
+    updateForm(p);
+    save(p);
+    $('saveState').textContent = t('已导入方案。') + (isLegacyCny(payload) ?
+      t('旧版人民币金额已按原方案汇率换算为 SGD。') : $('saveState').textContent);
+  } catch (error) {
+    $('saveState').textContent = t('无法导入。') + (error instanceof SyntaxError ? t('文件不是有效 JSON。') : error.message);
+  } finally {
+    $('file').value = '';
+  }
+});
+$('reset').addEventListener('click', () => {
+  writeParams(defaults);
+  latest = null;
+  updateForm(defaults);
+  save(defaults);
+});
+$('languageChinese').addEventListener('click', () => switchLanguage('zh-CN'));
+$('languageEnglish').addEventListener('click', () => switchLanguage('en'));
+translatePage();
+updateForm(readParams());
+showPage();
+</script>
+</body>
+</html>
